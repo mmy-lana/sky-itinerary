@@ -109,7 +109,7 @@ export function Header({
             ) : null}
           </div>
         </div>
-        <div className="scrollbar-thin -mx-4 flex gap-2 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0 lg:pb-4">
+        <div className="scrollbar-hidden -mx-4 flex gap-2 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0 lg:pb-4">
           {tripTotals.length > 0
             ? tripTotals.map(({ currency, amount }) => (
                 <StatPill

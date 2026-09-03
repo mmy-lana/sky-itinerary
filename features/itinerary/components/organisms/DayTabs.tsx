@@ -61,7 +61,7 @@ export function DayTabs({
       aria-label="Trip days"
       onKeyDown={handleTablistKeyDown}
       className={cn(
-        "scrollbar-thin -mx-1 flex gap-2 overflow-x-auto px-1 pb-2 pt-1",
+        "scrollbar-hidden -mx-1 flex gap-2 overflow-x-auto px-1 pb-2 pt-1",
         className,
       )}
     >

@@ -108,7 +108,7 @@ export function TripBoardSkeleton({
         />
         <div
           aria-hidden="true"
-          className="scrollbar-thin -mx-1 flex gap-2 overflow-x-auto border-b border-slate-200/80 bg-white/75 px-1 pb-2 pt-1 backdrop-blur-xl lg:hidden"
+          className="scrollbar-hidden -mx-1 flex gap-2 overflow-x-auto border-b border-slate-200/80 bg-white/75 px-1 pb-2 pt-1 backdrop-blur-xl lg:hidden"
         >
           {days.map((day) => {
             const active = day.id === activeDay?.id;
@@ -236,16 +236,18 @@ export function TripBoardSkeleton({
                   </header>
                   <div className="px-1">
                     <div className="relative">
-                      <div
-                        aria-hidden="true"
-                        className="absolute bottom-3 left-[15px] top-3 w-0.5 rounded-full bg-sky-100"
-                      />
+                      {activeDay.activities.length > 0 ? (
+                        <div
+                          aria-hidden="true"
+                          className="absolute bottom-3 left-[15px] top-[23px] w-0.5 rounded-full bg-sky-100"
+                        />
+                      ) : null}
                       <div className="relative space-y-3">
                         {activeDay.activities.map((activity) => (
                           <div key={activity.id} className="relative pl-7">
                             <span
                               aria-hidden="true"
-                              className="absolute left-[11px] top-5 h-2.5 w-2.5 rounded-full border-2 border-sky-200 bg-white"
+                              className="absolute left-[11px] top-[18px] h-2.5 w-2.5 rounded-full border-2 border-sky-200 bg-white"
                             />
                             <ActivityCard
                               activity={activity}

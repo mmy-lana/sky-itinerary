@@ -111,10 +111,12 @@ export function DayColumn({
       >
         {variant === "timeline" ? (
           <div className="relative">
-            <div
-              aria-hidden="true"
-              className="absolute bottom-3 left-[15px] top-3 w-0.5 rounded-full bg-sky-100"
-            />
+            {day.activities.length > 0 ? (
+              <div
+                aria-hidden="true"
+                className="absolute bottom-3 left-[15px] top-[23px] w-0.5 rounded-full bg-sky-100"
+              />
+            ) : null}
             <div className="relative space-y-3">
               <SortableContext
                 id={day.id}
@@ -125,7 +127,7 @@ export function DayColumn({
                   <div key={activity.id} className="relative pl-7">
                     <span
                       aria-hidden="true"
-                      className="absolute left-[11px] top-5 h-2.5 w-2.5 rounded-full border-2 border-sky-200 bg-white"
+                      className="absolute left-[11px] top-[18px] h-2.5 w-2.5 rounded-full border-2 border-sky-200 bg-white"
                     />
                     <SortableActivity
                       activity={activity}

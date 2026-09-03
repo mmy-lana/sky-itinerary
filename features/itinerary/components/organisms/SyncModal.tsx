@@ -59,8 +59,14 @@ export function SyncModal({ shareUrl, onClose, onAnnounce }: SyncModalProps) {
         </div>
 
         <figure className="mt-5 flex flex-col items-center">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm">
-            <QRCodeSVG value={shareUrl} size={208} level="M" marginSize={2} />
+          <div className="w-full max-w-[180px] rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:max-w-[208px]">
+            <QRCodeSVG
+              value={shareUrl}
+              size={208}
+              level="M"
+              marginSize={2}
+              className="h-auto w-full"
+            />
           </div>
           <figcaption className="sr-only">QR code that opens the current trip plan</figcaption>
         </figure>
