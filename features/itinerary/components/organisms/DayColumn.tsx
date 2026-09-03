@@ -35,7 +35,7 @@ export function DayColumn({
   onRemoveDay,
 }: DayColumnProps) {
   const { setNodeRef, isOver } = useDroppable({
-    id: `${day.id}:body`,
+    id: variant === "timeline" ? `${day.id}:body-mobile` : `${day.id}:body`,
     data: { type: "day-body", dayId: day.id },
   });
 
@@ -43,11 +43,10 @@ export function DayColumn({
 
   return (
     <section
-      id={`day-panel-${day.id}`}
-      aria-label={`Day ${day.dayNumber}`}
       {...(variant === "timeline"
-        ? { role: "tabpanel", "aria-labelledby": `day-tab-${day.id}` }
+        ? { id: `day-panel-${day.id}`, role: "tabpanel", "aria-labelledby": `day-tab-${day.id}` }
         : {})}
+      aria-label={`Day ${day.dayNumber}`}
       className={cn(
         "scroll-mt-32",
         variant === "column" &&

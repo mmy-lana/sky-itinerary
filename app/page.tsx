@@ -25,6 +25,10 @@ import {
 } from "@/features/itinerary/store/useItineraryStore";
 import { useHashItinerary } from "@/features/itinerary/hooks/useHashItinerary";
 import { TripBoard } from "@/features/itinerary/components/templates/TripBoard";
+import {
+  ClientDndBoundary,
+  TripBoardSkeleton,
+} from "@/features/itinerary/components/dnd/ClientDndBoundary";
 import { ActivityCard } from "@/features/itinerary/components/organisms/ActivityCard";
 import { ActivityModal } from "@/features/itinerary/components/organisms/ActivityModal";
 import { SyncModal } from "@/features/itinerary/components/organisms/SyncModal";
@@ -239,13 +243,27 @@ export default function HomePage() {
 
   return (
     <>
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragStart={handleDragStart}
-        onDragEnd={handleDragEnd}
-        onDragCancel={handleDragCancel}
+      <ClientDndBoundary
+        skeleton={
+          <TripBoardSkeleton
+            metadata={metadata}
+            days={days}
+            activeDayId={activeDayId}
+            tripTotals={tripTotals}
+            dayTotalLabels={dayTotalLabels}
+            onAddDay={addDay}
+            onSyncShare={() => setSyncOpen(true)}
+          />
+        }
       >
+        <DndContext
+          id="sky-itinerary-dnd"
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+          onDragCancel={handleDragCancel}
+        >
         <TripBoard
           metadata={metadata}
           days={days}
@@ -276,6 +294,7 @@ export default function HomePage() {
           ) : null}
         </DragOverlay>
       </DndContext>
+      </ClientDndBoundary>
 
       {activityModal ? (
         <ActivityModal
