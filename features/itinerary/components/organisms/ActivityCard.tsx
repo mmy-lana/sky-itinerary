@@ -8,6 +8,7 @@ import { CategoryBadge } from "@/features/itinerary/components/molecules/Categor
 import { TimeRange } from "@/components/ui/molecules/TimeRange";
 import { MoneyText } from "@/components/ui/molecules/MoneyText";
 import { IconButton } from "@/components/ui/atoms/IconButton";
+import { useCustomCurrencies } from "@/features/itinerary/store/useItineraryStore";
 
 export interface DragHandleProps {
   attributes: DraggableAttributes;
@@ -31,6 +32,8 @@ export function ActivityCard({
   isDragging = false,
   isOverlay = false,
 }: ActivityCardProps) {
+  const customCurrencies = useCustomCurrencies();
+
   return (
     <article
       className={cn(
@@ -93,7 +96,11 @@ export function ActivityCard({
             />
           ) : null}
         </div>
-        <MoneyText amount={activity.cost} currency={activity.currency} />
+        <MoneyText
+          amount={activity.cost}
+          currency={activity.currency}
+          customCurrencies={customCurrencies}
+        />
       </div>
     </article>
   );

@@ -5,9 +5,9 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { arrayMove } from "@dnd-kit/sortable";
 import type {
   ActivityCategory,
-  CurrencyCode,
+  CurrencyDefinition,
   DayPlan,
-  ItineraryData,
+  ItinerarySnapshot,
   ItineraryStore,
 } from "@/types/itinerary";
 import { CURRENCY_CODES, MAX_DAYS, STORAGE_KEY } from "@/lib/constants";
@@ -23,7 +23,7 @@ interface SeedActivity {
   location?: string;
   notes?: string;
   cost?: number;
-  currency: CurrencyCode;
+  currency: string;
 }
 
 const SEED_ACTIVITIES: Record<string, SeedActivity[]> = {
@@ -154,7 +154,7 @@ const SEED_ACTIVITIES: Record<string, SeedActivity[]> = {
   ],
 };
 
-function createSeedItinerary(): ItineraryData {
+function createSeedItinerary(): ItinerarySnapshot {
   const dayIds = ["day_1", "day_2", "day_3"];
   const daySeeds = [SEED_ACTIVITIES.day1, SEED_ACTIVITIES.day2, SEED_ACTIVITIES.day3];
 
@@ -178,30 +178,53 @@ function createSeedItinerary(): ItineraryData {
 
 const seedItinerary = createSeedItinerary();
 
-function emptyTotals(): Record<CurrencyCode, number> {
-  return Object.fromEntries(CURRENCY_CODES.map((code) => [code, 0])) as Record<
-    CurrencyCode,
-    number
-  >;
-}
-
-export function selectTripTotals(days: DayPlan[]): Record<CurrencyCode, number> {
-  const totals = emptyTotals();
+export function selectTripTotals(
+  days: DayPlan[],
+  customCurrencies: CurrencyDefinition[] = [],
+): Record<string, number> {
+  const totals: Record<string, number> = {};
+  const seeded = new Set<string>();
+  for (const code of CURRENCY_CODES) {
+    totals[code] = 0;
+    seeded.add(code.toUpperCase());
+  }
+  for (const currency of customCurrencies) {
+    if (seeded.has(currency.code.toUpperCase())) {
+      continue;
+    }
+    seeded.add(currency.code.toUpperCase());
+    totals[currency.code] = 0;
+  }
   for (const day of days) {
     for (const activity of day.activities) {
       if (activity.cost !== undefined) {
-        totals[activity.currency] += activity.cost;
+        totals[activity.currency] = (totals[activity.currency] ?? 0) + activity.cost;
       }
     }
   }
   return totals;
 }
 
-export function selectDayTotals(day: DayPlan): Record<CurrencyCode, number> {
-  const totals = emptyTotals();
+export function selectDayTotals(
+  day: DayPlan,
+  customCurrencies: CurrencyDefinition[] = [],
+): Record<string, number> {
+  const totals: Record<string, number> = {};
+  const seeded = new Set<string>();
+  for (const code of CURRENCY_CODES) {
+    totals[code] = 0;
+    seeded.add(code.toUpperCase());
+  }
+  for (const currency of customCurrencies) {
+    if (seeded.has(currency.code.toUpperCase())) {
+      continue;
+    }
+    seeded.add(currency.code.toUpperCase());
+    totals[currency.code] = 0;
+  }
   for (const activity of day.activities) {
     if (activity.cost !== undefined) {
-      totals[activity.currency] += activity.cost;
+      totals[activity.currency] = (totals[activity.currency] ?? 0) + activity.cost;
     }
   }
   return totals;
@@ -224,6 +247,7 @@ export const useItineraryStore = create<ItineraryStore>()(
     (set, get) => ({
       metadata: seedItinerary.metadata,
       days: seedItinerary.days,
+      customCurrencies: [],
 
       reorderDays: (activeId, overId) => {
         const { days, metadata } = get();
@@ -354,22 +378,58 @@ export const useItineraryStore = create<ItineraryStore>()(
         set({ days: nextDays });
       },
 
-      loadItinerary: (data: ItineraryData) => {
+      loadItinerary: (data: ItinerarySnapshot) => {
         set({
           metadata: { ...data.metadata },
           days: data.days.map((day) => ({ ...day, activities: [...day.activities] })),
+          customCurrencies: data.customCurrencies
+            ? data.customCurrencies.map((currency) => ({ ...currency }))
+            : get().customCurrencies,
+        });
+      },
+
+      addCustomCurrency: (currency) => {
+        const { customCurrencies } = get();
+        const normalizedCode = currency.code.trim().toUpperCase();
+        const matchesStandard = CURRENCY_CODES.some(
+          (code) => code.toUpperCase() === normalizedCode,
+        );
+        const matchesCustom = customCurrencies.some(
+          (existing) => existing.code.toUpperCase() === normalizedCode,
+        );
+        if (matchesStandard || matchesCustom) {
+          return;
+        }
+        set({
+          customCurrencies: [...customCurrencies, { ...currency, code: normalizedCode }],
+        });
+      },
+
+      removeCustomCurrency: (code) => {
+        const { customCurrencies } = get();
+        set({
+          customCurrencies: customCurrencies.filter((currency) => currency.code !== code),
         });
       },
     }),
     {
       name: STORAGE_KEY,
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => localStorage),
+      migrate: (persisted, version) =>
+        version < 2
+          ? { ...(persisted as object), customCurrencies: [] }
+          : (persisted as object),
       partialize: (state) => ({
         metadata: state.metadata,
         days: state.days,
+        customCurrencies: state.customCurrencies,
       }),
       skipHydration: true,
     },
   ),
 );
+
+export function useCustomCurrencies(): CurrencyDefinition[] {
+  return useItineraryStore((state) => state.customCurrencies);
+}

@@ -2,7 +2,12 @@
 
 import { SortableContext, horizontalListSortingStrategy } from "@dnd-kit/sortable";
 import { CalendarX2 } from "lucide-react";
-import type { ActivityItem, DayPlan, TripMetadata } from "@/types/itinerary";
+import type {
+  ActivityItem,
+  CurrencyDefinition,
+  DayPlan,
+  TripMetadata,
+} from "@/types/itinerary";
 import { EmptyState } from "@/components/ui/atoms/EmptyState";
 import { Header, type TripTotalStat } from "@/features/itinerary/components/organisms/Header";
 import { DayTabs } from "@/features/itinerary/components/organisms/DayTabs";
@@ -22,6 +27,7 @@ export interface TripBoardProps {
   onRemoveDay: (day: DayPlan) => void;
   tripTotals: TripTotalStat[];
   dayTotalLabels: Record<string, string>;
+  customCurrencies: CurrencyDefinition[];
 }
 
 export function TripBoard({
@@ -37,6 +43,7 @@ export function TripBoard({
   onRemoveDay,
   tripTotals,
   dayTotalLabels,
+  customCurrencies,
 }: TripBoardProps) {
   const activityCount = days.reduce((total, day) => total + day.activities.length, 0);
   const activeDay = days.find((day) => day.id === activeDayId) ?? days[0];
@@ -49,6 +56,7 @@ export function TripBoard({
           tripTotals={tripTotals}
           dayCount={days.length}
           activityCount={activityCount}
+          customCurrencies={customCurrencies}
           onAddDay={onAddDay}
           onSyncShare={onSyncShare}
         />

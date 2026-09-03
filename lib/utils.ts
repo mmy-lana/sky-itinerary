@@ -2,7 +2,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { differenceInMinutes, format, parse } from "date-fns";
 import type { Ref, RefCallback } from "react";
-import type { CurrencyCode } from "@/types/itinerary";
+import type { CurrencyDefinition } from "@/types/itinerary";
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
@@ -28,8 +28,27 @@ export function createId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export function formatMoney(amount: number, currency: CurrencyCode): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount);
+export function formatMoney(
+  amount: number,
+  currencyCode: string,
+  customCurrencies?: CurrencyDefinition[],
+): string {
+  const custom = customCurrencies?.find((item) => item.code === currencyCode);
+  if (!custom) {
+    try {
+      return new Intl.NumberFormat("en-US", { style: "currency", currency: currencyCode }).format(
+        amount,
+      );
+    } catch {
+      // Unknown currency codes throw a RangeError from Intl; fall through to the
+      // code-prefixed fallback below so the formatter never throws.
+    }
+  }
+  const prefix = custom?.symbol ?? currencyCode;
+  return `${prefix} ${amount.toLocaleString("en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  })}`;
 }
 
 export function formatTimeLabel(time: string): string {

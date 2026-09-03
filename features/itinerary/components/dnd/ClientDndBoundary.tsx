@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import type { DraggableAttributes } from "@dnd-kit/core";
 import { CalendarDays, CalendarPlus, GripVertical, Plus, Trash2 } from "lucide-react";
 import { cn, formatDayDate } from "@/lib/utils";
-import type { DayPlan, TripMetadata } from "@/types/itinerary";
+import type { CurrencyDefinition, DayPlan, TripMetadata } from "@/types/itinerary";
 import { ActivityCard } from "@/features/itinerary/components/organisms/ActivityCard";
 import { Button } from "@/components/ui/atoms/Button";
 import { EmptyState } from "@/components/ui/atoms/EmptyState";
@@ -37,6 +37,7 @@ export interface TripBoardSkeletonProps {
   activeDayId: string;
   tripTotals: TripTotalStat[];
   dayTotalLabels: Record<string, string>;
+  customCurrencies: CurrencyDefinition[];
   onAddDay: () => void;
   onSyncShare: () => void;
 }
@@ -83,6 +84,7 @@ export function TripBoardSkeleton({
   activeDayId,
   tripTotals,
   dayTotalLabels,
+  customCurrencies,
   onAddDay,
   onSyncShare,
 }: TripBoardSkeletonProps) {
@@ -97,6 +99,7 @@ export function TripBoardSkeleton({
           tripTotals={tripTotals}
           dayCount={days.length}
           activityCount={activityCount}
+          customCurrencies={customCurrencies}
           onAddDay={onAddDay}
           onSyncShare={onSyncShare}
         />

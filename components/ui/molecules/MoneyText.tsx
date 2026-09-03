@@ -1,9 +1,10 @@
 import { cn, formatMoney } from "@/lib/utils";
-import type { CurrencyCode } from "@/types/itinerary";
+import type { CurrencyDefinition } from "@/types/itinerary";
 
 export interface MoneyTextProps {
   amount?: number;
-  currency: CurrencyCode;
+  currency: string;
+  customCurrencies?: CurrencyDefinition[];
   className?: string;
   size?: "sm" | "md" | "lg";
 }
@@ -14,7 +15,13 @@ const sizeClasses = {
   lg: "text-base",
 } as const;
 
-export function MoneyText({ amount, currency, className, size = "sm" }: MoneyTextProps) {
+export function MoneyText({
+  amount,
+  currency,
+  customCurrencies,
+  className,
+  size = "sm",
+}: MoneyTextProps) {
   if (amount === undefined) {
     return (
       <span className={cn("tabular-nums text-slate-400", sizeClasses[size], className)}>
@@ -24,7 +31,7 @@ export function MoneyText({ amount, currency, className, size = "sm" }: MoneyTex
   }
   return (
     <span className={cn("tabular-nums text-slate-900", sizeClasses[size], className)}>
-      {formatMoney(amount, currency)}
+      {formatMoney(amount, currency, customCurrencies)}
     </span>
   );
 }

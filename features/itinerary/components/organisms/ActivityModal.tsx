@@ -4,7 +4,12 @@ import { useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { ActivityCategory, ActivityDraft, CurrencyCode } from "@/types/itinerary";
+import type {
+  ActivityCategory,
+  ActivityDraft,
+  CurrencyCode,
+  CurrencyDefinition,
+} from "@/types/itinerary";
 import { CATEGORY_META, CURRENCIES } from "@/lib/constants";
 import { ModalFrame } from "@/components/ui/molecules/ModalFrame";
 import { ConfirmDialog } from "@/components/ui/molecules/ConfirmDialog";
@@ -18,6 +23,7 @@ import { Textarea } from "@/components/ui/atoms/Textarea";
 export interface ActivityModalProps {
   mode: "add" | "edit";
   dayNumber: number;
+  customCurrencies: CurrencyDefinition[];
   initialDraft: ActivityDraft;
   onSave: (draft: ActivityDraft) => void;
   onClose: () => void;

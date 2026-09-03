@@ -6,7 +6,14 @@ export type ActivityCategory =
   | "Transport"
   | "Meeting";
 
-export type CurrencyCode = "JPY" | "USD" | "EUR" | "GBP" | "SGD" | "AUD" | "CHF";
+export type CurrencyCode = string;
+
+export interface CurrencyDefinition {
+  code: string;
+  label: string;
+  symbol?: string;
+  isCustom?: boolean;
+}
 
 export interface ActivityItem {
   id: string;
@@ -40,9 +47,9 @@ export interface ItineraryData {
 
 export type ActivityDraft = Omit<ActivityItem, "id">;
 
-// Marker interface required by the ItineraryStore union contract.
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface ItineraryState extends ItineraryData {}
+export interface ItineraryState extends ItineraryData {
+  customCurrencies: CurrencyDefinition[];
+}
 
 export interface ItineraryActions {
   reorderDays(activeId: string, overId: string): void;
@@ -53,7 +60,13 @@ export interface ItineraryActions {
   addActivity(dayId: string, draft: ActivityDraft): void;
   updateActivity(activityId: string, patch: Partial<ActivityDraft>): void;
   deleteActivity(activityId: string): void;
-  loadItinerary(data: ItineraryData): void;
+  loadItinerary(data: ItinerarySnapshot): void;
+  addCustomCurrency(currency: CurrencyDefinition): void;
+  removeCustomCurrency(code: string): void;
 }
 
 export type ItineraryStore = ItineraryState & ItineraryActions;
+
+export interface ItinerarySnapshot extends ItineraryData {
+  customCurrencies?: CurrencyDefinition[];
+}

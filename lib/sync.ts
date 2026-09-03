@@ -4,10 +4,10 @@ import {
 } from "lz-string";
 import { z } from "zod";
 import { MAX_DAYS } from "@/lib/constants";
-import type { ItineraryData } from "@/types/itinerary";
+import type { ItinerarySnapshot } from "@/types/itinerary";
 
 export type SyncResult =
-  | { ok: true; data: ItineraryData }
+  | { ok: true; data: ItinerarySnapshot }
   | { ok: false; reason: "empty" | "corrupt" | "invalid" };
 
 const CATEGORY_VALUES = [
@@ -19,13 +19,11 @@ const CATEGORY_VALUES = [
   "Meeting",
 ] as const;
 
-const CURRENCY_VALUES = ["JPY", "USD", "EUR", "GBP", "SGD", "AUD", "CHF"] as const;
-
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const categorySchema = z.enum(CATEGORY_VALUES);
-const currencySchema = z.enum(CURRENCY_VALUES);
+const currencySchema = z.string().min(1).max(10);
 const timeSchema = z.string().regex(TIME_PATTERN, "Time must match HH:mm");
 
 const activitySchema = z
@@ -52,19 +50,30 @@ const daySchema = z.object({
   activities: z.array(activitySchema),
 });
 
-const itinerarySchema: z.ZodType<ItineraryData> = z.object({
+const customCurrencySchema = z.object({
+  code: z.string().min(1).max(10),
+  label: z.string().min(1).max(80),
+  symbol: z.string().min(0).max(16).optional(),
+  isCustom: z.boolean().optional(),
+});
+
+const itinerarySchema: z.ZodType<ItinerarySnapshot> = z.object({
   metadata: z.object({
     title: z.string().min(1).max(120),
     destination: z.string().min(1).max(120),
     startDate: z.string().regex(DATE_PATTERN, "Date must be yyyy-MM-dd"),
   }),
   days: z.array(daySchema).min(1).max(MAX_DAYS),
+  customCurrencies: z.array(customCurrencySchema).optional(),
 });
 
-export function compressItinerary(data: ItineraryData): string {
+export function compressItinerary(data: ItinerarySnapshot): string {
   const serialized = JSON.stringify({
     metadata: data.metadata,
     days: data.days,
+    ...(data.customCurrencies && data.customCurrencies.length > 0
+      ? { customCurrencies: data.customCurrencies }
+      : {}),
   });
   return compressToEncodedURIComponent(serialized);
 }
@@ -94,7 +103,7 @@ export function decompressItinerary(payload: string): SyncResult {
   return { ok: true, data: result.data };
 }
 
-export function generateShareableUrl(data: ItineraryData): string {
+export function generateShareableUrl(data: ItinerarySnapshot): string {
   if (typeof window === "undefined") {
     return "";
   }

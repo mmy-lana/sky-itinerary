@@ -2,13 +2,13 @@
 
 import { CalendarDays, MapPin, Plus, Share2 } from "lucide-react";
 import { cn, formatDayDate, formatMoney, shiftISODate } from "@/lib/utils";
-import type { CurrencyCode, TripMetadata } from "@/types/itinerary";
+import type { CurrencyDefinition, TripMetadata } from "@/types/itinerary";
 import { Button } from "@/components/ui/atoms/Button";
 import { IconButton } from "@/components/ui/atoms/IconButton";
 import { StatPill } from "@/components/ui/molecules/StatPill";
 
 export interface TripTotalStat {
-  currency: CurrencyCode;
+  currency: string;
   amount: number;
 }
 
@@ -17,6 +17,7 @@ export interface HeaderProps {
   tripTotals: TripTotalStat[];
   dayCount: number;
   activityCount: number;
+  customCurrencies: CurrencyDefinition[];
   onAddDay: () => void;
   onSyncShare: () => void;
   className?: string;
@@ -27,6 +28,7 @@ export function Header({
   tripTotals,
   dayCount,
   activityCount,
+  customCurrencies,
   onAddDay,
   onSyncShare,
   className,
@@ -89,7 +91,11 @@ export function Header({
         <div className="scrollbar-thin -mx-4 flex gap-2 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0 lg:pb-4">
           {tripTotals.length > 0
             ? tripTotals.map(({ currency, amount }) => (
-                <StatPill key={currency} label={currency} value={formatMoney(amount, currency)} />
+                <StatPill
+                  key={currency}
+                  label={currency}
+                  value={formatMoney(amount, currency, customCurrencies)}
+                />
               ))
             : null}
           <StatPill label="Days" value={dayCount} />

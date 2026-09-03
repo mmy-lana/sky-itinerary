@@ -14,8 +14,12 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
-import type { ActivityDraft, ActivityItem, DayPlan } from "@/types/itinerary";
-import { CURRENCY_CODES } from "@/lib/constants";
+import type {
+  ActivityDraft,
+  ActivityItem,
+  CurrencyDefinition,
+  DayPlan,
+} from "@/types/itinerary";
 import { formatDayDate, formatMoney } from "@/lib/utils";
 import { generateShareableUrl } from "@/lib/sync";
 import {
@@ -71,17 +75,21 @@ function toActivityDraft(activity: ActivityItem): ActivityDraft {
   };
 }
 
-function formatDayTotalsLabel(day: DayPlan): string {
-  const totals = selectDayTotals(day);
-  const parts = CURRENCY_CODES.filter((code) => totals[code] > 0).map((code) =>
-    formatMoney(totals[code], code),
-  );
+function formatDayTotalsLabel(
+  day: DayPlan,
+  customCurrencies: CurrencyDefinition[],
+): string {
+  const totals = selectDayTotals(day, customCurrencies);
+  const parts = Object.entries(totals)
+    .filter(([, amount]) => amount > 0)
+    .map(([code, amount]) => formatMoney(amount, code, customCurrencies));
   return parts.join(" + ");
 }
 
 export default function HomePage() {
   const metadata = useItineraryStore((state) => state.metadata);
   const days = useItineraryStore((state) => state.days);
+  const customCurrencies = useItineraryStore((state) => state.customCurrencies);
   const reorderDays = useItineraryStore((state) => state.reorderDays);
   const reorderActivities = useItineraryStore((state) => state.reorderActivities);
   const moveActivityToDay = useItineraryStore((state) => state.moveActivityToDay);
@@ -115,24 +123,23 @@ export default function HomePage() {
   );
 
   const tripTotals = useMemo(() => {
-    const totals = selectTripTotals(days);
-    return CURRENCY_CODES.filter((code) => totals[code] > 0).map((code) => ({
-      currency: code,
-      amount: totals[code],
-    }));
-  }, [days]);
+    const totals = selectTripTotals(days, customCurrencies);
+    return Object.entries(totals)
+      .filter(([, amount]) => amount > 0)
+      .map(([currency, amount]) => ({ currency, amount }));
+  }, [days, customCurrencies]);
 
   const dayTotalLabels = useMemo(() => {
     const labels: Record<string, string> = {};
     for (const day of days) {
-      labels[day.id] = formatDayTotalsLabel(day);
+      labels[day.id] = formatDayTotalsLabel(day, customCurrencies);
     }
     return labels;
-  }, [days]);
+  }, [days, customCurrencies]);
 
   const shareUrl = useMemo(
-    () => (syncOpen ? generateShareableUrl({ metadata, days }) : ""),
-    [syncOpen, metadata, days],
+    () => (syncOpen ? generateShareableUrl({ metadata, days, customCurrencies }) : ""),
+    [syncOpen, metadata, days, customCurrencies],
   );
 
   const announce = useCallback((message: string) => {
@@ -251,6 +258,7 @@ export default function HomePage() {
             activeDayId={activeDayId}
             tripTotals={tripTotals}
             dayTotalLabels={dayTotalLabels}
+            customCurrencies={customCurrencies}
             onAddDay={addDay}
             onSyncShare={() => setSyncOpen(true)}
           />
@@ -277,6 +285,7 @@ export default function HomePage() {
           onRemoveDay={handleRemoveDay}
           tripTotals={tripTotals}
           dayTotalLabels={dayTotalLabels}
+          customCurrencies={customCurrencies}
         />
         <DragOverlay>
           {activeDrag?.kind === "activity" ? (
@@ -300,6 +309,7 @@ export default function HomePage() {
         <ActivityModal
           mode={activityModal.mode}
           dayNumber={days.find((day) => day.id === activityModal.dayId)?.dayNumber ?? 1}
+          customCurrencies={customCurrencies}
           initialDraft={
             activityModal.mode === "edit" && activityModal.activity
               ? toActivityDraft(activityModal.activity)
