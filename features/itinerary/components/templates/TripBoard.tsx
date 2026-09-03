@@ -18,6 +18,8 @@ export interface TripBoardProps {
   metadata: TripMetadata;
   days: DayPlan[];
   activeDayId: string;
+  activeDragType: "activity" | "day" | null;
+  activeOverDayId: string | null;
   onSelectDay: (dayId: string) => void;
   onAddDay: () => void;
   onSyncShare: () => void;
@@ -36,6 +38,8 @@ export function TripBoard({
   metadata,
   days,
   activeDayId,
+  activeDragType,
+  activeOverDayId,
   onSelectDay,
   onAddDay,
   onSyncShare,
@@ -96,6 +100,8 @@ export function TripBoard({
                       key={day.id}
                       day={day}
                       dayTotalLabel={dayTotalLabels[day.id] ?? ""}
+                      activeDragType={activeDragType}
+                      activeOverDayId={activeOverDayId}
                       onAddActivity={onAddActivity}
                       onEditActivity={onEditActivity}
                       onDeleteActivity={onDeleteActivity}
@@ -113,6 +119,8 @@ export function TripBoard({
                   day={activeDay}
                   variant="timeline"
                   dayTotalLabel={dayTotalLabels[activeDay.id] ?? ""}
+                  activeDragType={activeDragType}
+                  activeOverDayId={activeOverDayId}
                   onAddActivity={onAddActivity}
                   onEditActivity={onEditActivity}
                   onDeleteActivity={onDeleteActivity}

@@ -9,6 +9,8 @@ import { DayColumn } from "@/features/itinerary/components/organisms/DayColumn";
 export interface SortableDayProps {
   day: DayPlan;
   dayTotalLabel: string;
+  activeDragType: "activity" | "day" | null;
+  activeOverDayId: string | null;
   onAddActivity: (dayId: string) => void;
   onEditActivity: (activity: ActivityItem) => void;
   onDeleteActivity: (activity: ActivityItem) => void;
@@ -19,6 +21,8 @@ export interface SortableDayProps {
 export function SortableDay({
   day,
   dayTotalLabel,
+  activeDragType,
+  activeOverDayId,
   onAddActivity,
   onEditActivity,
   onDeleteActivity,
@@ -40,6 +44,8 @@ export function SortableDay({
         day={day}
         variant="column"
         dayTotalLabel={dayTotalLabel}
+        activeDragType={activeDragType}
+        activeOverDayId={activeOverDayId}
         dragHandleProps={{ attributes, listeners }}
         isDragging={isDragging}
         onAddActivity={onAddActivity}

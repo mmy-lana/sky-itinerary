@@ -43,7 +43,7 @@ export function ActivityCard({
         isDragging &&
           "shadow-lg ring-2 ring-sky-400/50 motion-reduce:transition-none",
         isOverlay &&
-          "scale-[1.02] opacity-95 shadow-xl ring-2 ring-sky-400/60",
+          "cursor-grabbing ring-2 ring-sky-500 shadow-xl opacity-95",
       )}
     >
       {dragHandleProps ? (

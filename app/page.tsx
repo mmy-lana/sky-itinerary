@@ -7,10 +7,14 @@ import {
   KeyboardSensor,
   PointerSensor,
   TouchSensor,
-  closestCenter,
+  closestCorners,
+  pointerWithin,
+  rectIntersection,
   useSensor,
   useSensors,
+  type CollisionDetection,
   type DragEndEvent,
+  type DragOverEvent,
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
@@ -89,6 +93,34 @@ function formatDayTotalsLabel(
   return parts.join(" + ");
 }
 
+const customCollisionStrategy: CollisionDetection = (args) => {
+  const pointerCollisions = pointerWithin(args);
+  if (pointerCollisions.length > 0) {
+    return pointerCollisions;
+  }
+  const rectCollisions = rectIntersection(args);
+  if (rectCollisions.length > 0) {
+    return rectCollisions;
+  }
+  return closestCorners(args);
+};
+
+function resolveOverDayId(
+  over: { id: string | number; data: { current: unknown } } | null,
+): string | null {
+  if (!over) {
+    return null;
+  }
+  const data = (over.data?.current ?? {}) as { type?: string; dayId?: string };
+  if (data.type === "day") {
+    return typeof over.id === "string" ? over.id : null;
+  }
+  if (data.type === "activity" || data.type === "day-body" || data.type === "day-tab") {
+    return data.dayId ?? null;
+  }
+  return null;
+}
+
 export default function HomePage() {
   const metadata = useItineraryStore((state) => state.metadata);
   const days = useItineraryStore((state) => state.days);
@@ -106,6 +138,7 @@ export default function HomePage() {
   const resetToDefault = useItineraryStore((state) => state.resetToDefault);
 
   const [activeDrag, setActiveDrag] = useState<ActiveDrag>(null);
+  const [activeOverDayId, setActiveOverDayId] = useState<string | null>(null);
   const [activeDayId, setActiveDayId] = useState<string>(() => days[0]?.id ?? "");
   const [activityModal, setActivityModal] = useState<ActivityModalState | null>(null);
   const [syncOpen, setSyncOpen] = useState(false);
@@ -190,8 +223,15 @@ export default function HomePage() {
     }
   };
 
+  const handleDragOver = (event: DragOverEvent) => {
+    dwell.trackDragOver(event);
+    const nextOverDayId = resolveOverDayId(event.over);
+    setActiveOverDayId((current) => (current === nextOverDayId ? current : nextOverDayId));
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     dwell.reset();
+    setActiveOverDayId(null);
     const { active, over } = event;
     if (over) {
       const activeData = active.data.current as
@@ -233,6 +273,7 @@ export default function HomePage() {
 
   const handleDragCancel = () => {
     dwell.reset();
+    setActiveOverDayId(null);
     setActiveDrag(null);
   };
 
@@ -291,9 +332,9 @@ export default function HomePage() {
         <DndContext
           id="sky-itinerary-dnd"
           sensors={sensors}
-          collisionDetection={closestCenter}
+          collisionDetection={customCollisionStrategy}
           onDragStart={handleDragStart}
-          onDragOver={dwell.trackDragOver}
+          onDragOver={handleDragOver}
           onDragEnd={handleDragEnd}
           onDragCancel={handleDragCancel}
         >
@@ -301,6 +342,8 @@ export default function HomePage() {
           metadata={metadata}
           days={days}
           activeDayId={activeDayId}
+          activeDragType={activeDrag?.kind ?? null}
+          activeOverDayId={activeOverDayId}
           onSelectDay={setActiveDayId}
           onAddDay={addDay}
           onSyncShare={() => setSyncOpen(true)}
@@ -314,17 +357,18 @@ export default function HomePage() {
           customCurrencies={customCurrencies}
           onOpenSettings={() => setSettingsOpen(true)}
         />
-        <DragOverlay>
+        <DragOverlay dropAnimation={{ duration: 180, easing: "cubic-bezier(0.18, 0.67, 0.6, 1.22)" }}>
           {activeDrag?.kind === "activity" ? (
-            <ActivityCard activity={activeDrag.activity} isOverlay />
+            <div className="w-[316px] max-w-[calc(100vw-2.5rem)] pointer-events-none select-none shadow-2xl">
+              <ActivityCard activity={activeDrag.activity} isOverlay />
+            </div>
           ) : activeDrag?.kind === "day" ? (
-            <div className="w-[340px] rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-xl ring-2 ring-sky-400/60">
+            <div className="w-[340px] pointer-events-none select-none rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-2xl ring-2 ring-sky-500/80">
               <p className="text-sm font-semibold text-slate-900">
                 Day {activeDrag.day.dayNumber}
               </p>
               <p className="mt-0.5 text-xs text-slate-400">
-                {formatDayDate(activeDrag.day.date)} · {activeDrag.day.activities.length}{" "}
-                {activeDrag.day.activities.length === 1 ? "activity" : "activities"}
+                {formatDayDate(activeDrag.day.date)} · {activeDrag.day.activities.length} activities
               </p>
             </div>
           ) : null}

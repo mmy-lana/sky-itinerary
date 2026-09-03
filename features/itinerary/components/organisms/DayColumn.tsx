@@ -15,6 +15,8 @@ export interface DayColumnProps {
   day: DayPlan;
   variant: "column" | "timeline";
   dayTotalLabel: string;
+  activeDragType: "activity" | "day" | null;
+  activeOverDayId: string | null;
   dragHandleProps?: DragHandleProps;
   isDragging?: boolean;
   onAddActivity: (dayId: string) => void;
@@ -28,6 +30,8 @@ export function DayColumn({
   day,
   variant,
   dayTotalLabel,
+  activeDragType,
+  activeOverDayId,
   dragHandleProps,
   isDragging = false,
   onAddActivity,
@@ -42,6 +46,9 @@ export function DayColumn({
   });
 
   const activityIds = day.activities.map((activity) => activity.id);
+
+  const isTargeted =
+    isOver || (activeDragType === "activity" && activeOverDayId === day.id);
 
   return (
     <section
@@ -105,8 +112,9 @@ export function DayColumn({
         className={cn(
           "flex-1",
           variant === "timeline" ? "px-1" : "space-y-2 p-3",
-          isOver &&
-            "rounded-b-2xl bg-sky-50/40 ring-2 ring-inset ring-sky-300 transition-colors",
+          day.activities.length === 0 && "min-h-[140px]",
+          isTargeted &&
+            "rounded-b-2xl bg-sky-50/60 ring-2 ring-inset ring-sky-400 transition-all duration-150",
         )}
       >
         {variant === "timeline" ? (
