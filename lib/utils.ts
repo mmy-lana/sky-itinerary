@@ -1,10 +1,23 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { differenceInMinutes, format, parse } from "date-fns";
+import type { Ref, RefCallback } from "react";
 import type { CurrencyCode } from "@/types/itinerary";
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
+}
+
+export function mergeRefs<T>(...refs: Array<Ref<T> | undefined>): RefCallback<T> {
+  return (node) => {
+    for (const ref of refs) {
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref != null) {
+        ref.current = node;
+      }
+    }
+  };
 }
 
 export function createId(prefix: string): string {
@@ -43,4 +56,14 @@ export function formatDurationLabel(start: string, end: string): string {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
   return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`;
+}
+
+export function shiftISODate(isoDate: string, days: number): string {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  date.setDate(date.getDate() + days);
+  const shiftedYear = date.getFullYear();
+  const shiftedMonth = String(date.getMonth() + 1).padStart(2, "0");
+  const shiftedDay = String(date.getDate()).padStart(2, "0");
+  return `${shiftedYear}-${shiftedMonth}-${shiftedDay}`;
 }
