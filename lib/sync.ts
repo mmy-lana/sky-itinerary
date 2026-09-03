@@ -4,7 +4,7 @@ import {
 } from "lz-string";
 import { z } from "zod";
 import { MAX_DAYS } from "@/lib/constants";
-import type { ItinerarySnapshot } from "@/types/itinerary";
+import type { ActivityItem, CurrencyDefinition, ItinerarySnapshot } from "@/types/itinerary";
 
 export type SyncResult =
   | { ok: true; data: ItinerarySnapshot }
@@ -67,12 +67,49 @@ const itinerarySchema: z.ZodType<ItinerarySnapshot> = z.object({
   customCurrencies: z.array(customCurrencySchema).optional(),
 });
 
+function compactActivity(activity: ActivityItem): ActivityItem {
+  const compacted: ActivityItem = {
+    id: activity.id,
+    title: activity.title,
+    category: activity.category,
+    startTime: activity.startTime,
+    endTime: activity.endTime,
+    currency: activity.currency,
+  };
+  if (activity.location !== undefined && activity.location.length > 0) {
+    compacted.location = activity.location;
+  }
+  if (activity.notes !== undefined && activity.notes.length > 0) {
+    compacted.notes = activity.notes;
+  }
+  if (activity.cost !== undefined && activity.cost !== null) {
+    compacted.cost = activity.cost;
+  }
+  return compacted;
+}
+
+function compactCurrency(currency: CurrencyDefinition): CurrencyDefinition {
+  const compacted: CurrencyDefinition = {
+    code: currency.code,
+    label: currency.label,
+  };
+  if (currency.symbol !== undefined && currency.symbol.length > 0) {
+    compacted.symbol = currency.symbol;
+  }
+  return compacted;
+}
+
 export function compressItinerary(data: ItinerarySnapshot): string {
   const serialized = JSON.stringify({
     metadata: data.metadata,
-    days: data.days,
+    days: data.days.map((day) => ({
+      id: day.id,
+      dayNumber: day.dayNumber,
+      date: day.date,
+      activities: day.activities.map(compactActivity),
+    })),
     ...(data.customCurrencies && data.customCurrencies.length > 0
-      ? { customCurrencies: data.customCurrencies }
+      ? { customCurrencies: data.customCurrencies.map(compactCurrency) }
       : {}),
   });
   return compressToEncodedURIComponent(serialized);

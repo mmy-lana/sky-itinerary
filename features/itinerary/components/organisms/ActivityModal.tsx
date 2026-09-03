@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -154,13 +154,13 @@ export function ActivityModal({
     });
   };
 
-  const handleRequestClose = () => {
+  const handleRequestClose = useCallback(() => {
     if (isDirty) {
       setShowDiscardConfirm(true);
     } else {
       onClose();
     }
-  };
+  }, [isDirty, onClose]);
 
   const headingId = "activity-modal-heading";
 
@@ -197,6 +197,7 @@ export function ActivityModal({
                   maxLength={121}
                   autoComplete="off"
                   spellCheck={false}
+                  autoFocus
                   aria-invalid={Boolean(errors.title)}
                   aria-describedby={describedBy}
                   ref={(element) => {

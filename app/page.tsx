@@ -159,6 +159,10 @@ export default function HomePage() {
     setNotice(message);
   }, []);
 
+  const closeActivityModal = useCallback(() => setActivityModal(null), []);
+  const closeSyncModal = useCallback(() => setSyncOpen(false), []);
+  const closeSettingsModal = useCallback(() => setSettingsOpen(false), []);
+
   const handleDragStart = (event: DragStartEvent) => {
     const data = event.active.data.current as
       | { type?: string; dayId?: string }
@@ -339,12 +343,12 @@ export default function HomePage() {
               : DEFAULT_ADD_DRAFT
           }
           onSave={handleSaveActivity}
-          onClose={() => setActivityModal(null)}
+          onClose={closeActivityModal}
         />
       ) : null}
 
       {syncOpen ? (
-        <SyncModal shareUrl={shareUrl} onClose={() => setSyncOpen(false)} onAnnounce={announce} />
+        <SyncModal shareUrl={shareUrl} onClose={closeSyncModal} onAnnounce={announce} />
       ) : null}
 
       {settingsOpen ? (
@@ -358,7 +362,7 @@ export default function HomePage() {
             setSettingsOpen(false);
             announce("Trip reset to the sample itinerary.");
           }}
-          onClose={() => setSettingsOpen(false)}
+          onClose={closeSettingsModal}
           onAnnounce={announce}
         />
       ) : null}

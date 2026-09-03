@@ -1,12 +1,40 @@
 "use client";
 
-import { useState } from "react";
+import { Component, useState } from "react";
+import type { ErrorInfo, ReactNode } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { Check, Copy, Link2, Monitor, Share2, Smartphone, X } from "lucide-react";
+import { Check, Copy, Link2, Monitor, QrCode, Share2, Smartphone, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ModalFrame } from "@/components/ui/molecules/ModalFrame";
 import { Button } from "@/components/ui/atoms/Button";
 import { IconButton } from "@/components/ui/atoms/IconButton";
+
+const QR_URL_LIMIT = 2200;
+
+interface QrErrorBoundaryProps {
+  fallback: ReactNode;
+  children: ReactNode;
+}
+
+interface QrErrorBoundaryState {
+  hasError: boolean;
+}
+
+class QrErrorBoundary extends Component<QrErrorBoundaryProps, QrErrorBoundaryState> {
+  state: QrErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): QrErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
+    console.error("[SyncModal] QR code rendering failed", error, errorInfo);
+  }
+
+  render(): ReactNode {
+    return this.state.hasError ? this.props.fallback : this.props.children;
+  }
+}
 
 export interface SyncModalProps {
   shareUrl: string;
@@ -20,6 +48,17 @@ export function SyncModal({ shareUrl, onClose, onAnnounce }: SyncModalProps) {
 
   const canShare =
     typeof navigator !== "undefined" && typeof navigator.share === "function";
+
+  const showQr = shareUrl.length <= QR_URL_LIMIT;
+
+  const qrFallback = (
+    <div className="flex min-h-[184px] w-full flex-col items-center justify-center gap-2 text-center">
+      <QrCode aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-400" />
+      <p className="text-pretty text-xs text-slate-500">
+        QR code unavailable for large itineraries — use Copy Sync Link below.
+      </p>
+    </div>
+  );
 
   const handleCopy = async () => {
     try {
@@ -60,15 +99,25 @@ export function SyncModal({ shareUrl, onClose, onAnnounce }: SyncModalProps) {
 
         <figure className="mt-5 flex flex-col items-center">
           <div className="w-full max-w-[180px] rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:max-w-[208px]">
-            <QRCodeSVG
-              value={shareUrl}
-              size={208}
-              level="M"
-              marginSize={2}
-              className="h-auto w-full"
-            />
+            {showQr ? (
+              <QrErrorBoundary key={shareUrl} fallback={qrFallback}>
+                <QRCodeSVG
+                  value={shareUrl}
+                  size={208}
+                  level="L"
+                  marginSize={2}
+                  className="h-auto w-full"
+                />
+              </QrErrorBoundary>
+            ) : (
+              qrFallback
+            )}
           </div>
-          <figcaption className="sr-only">QR code that opens the current trip plan</figcaption>
+          <figcaption className="sr-only">
+            {showQr
+              ? "QR code that opens the current trip plan"
+              : "QR code unavailable — use the copy sync link option"}
+          </figcaption>
         </figure>
 
         <div className="mt-5 space-y-2">

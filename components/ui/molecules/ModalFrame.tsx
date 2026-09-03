@@ -23,6 +23,12 @@ export interface ModalFrameProps {
 export function ModalFrame({ labelledBy, onClose, children, panelClassName }: ModalFrameProps) {
   const panelRef = useRef<HTMLDivElement>(null);
 
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const panel = panelRef.current;
@@ -39,7 +45,7 @@ export function ModalFrame({ labelledBy, onClose, children, panelClassName }: Mo
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== "Tab") {
@@ -67,6 +73,10 @@ export function ModalFrame({ labelledBy, onClose, children, panelClassName }: Mo
     document.body.style.overflow = "hidden";
     document.addEventListener("keydown", handleKeyDown);
     const focusTimer = window.setTimeout(() => {
+      const active = document.activeElement as HTMLElement | null;
+      if (panel && active && active !== panel && panel.contains(active)) {
+        return;
+      }
       panel?.focus();
     }, 0);
 
@@ -76,7 +86,7 @@ export function ModalFrame({ labelledBy, onClose, children, panelClassName }: Mo
       window.clearTimeout(focusTimer);
       previouslyFocused?.focus?.();
     };
-  }, [onClose]);
+  }, []);
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center">
