@@ -36,6 +36,7 @@ import {
 import { ActivityCard } from "@/features/itinerary/components/organisms/ActivityCard";
 import { ActivityModal } from "@/features/itinerary/components/organisms/ActivityModal";
 import { SyncModal } from "@/features/itinerary/components/organisms/SyncModal";
+import { SettingsModal } from "@/features/itinerary/components/organisms/SettingsModal";
 import { ConfirmDialog } from "@/components/ui/molecules/ConfirmDialog";
 
 type ActiveDrag =
@@ -98,11 +99,15 @@ export default function HomePage() {
   const addActivity = useItineraryStore((state) => state.addActivity);
   const updateActivity = useItineraryStore((state) => state.updateActivity);
   const deleteActivity = useItineraryStore((state) => state.deleteActivity);
+  const addCustomCurrency = useItineraryStore((state) => state.addCustomCurrency);
+  const removeCustomCurrency = useItineraryStore((state) => state.removeCustomCurrency);
+  const resetToDefault = useItineraryStore((state) => state.resetToDefault);
 
   const [activeDrag, setActiveDrag] = useState<ActiveDrag>(null);
   const [activeDayId, setActiveDayId] = useState<string>(() => days[0]?.id ?? "");
   const [activityModal, setActivityModal] = useState<ActivityModalState | null>(null);
   const [syncOpen, setSyncOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmTarget, setConfirmTarget] = useState<ConfirmTarget>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -261,6 +266,7 @@ export default function HomePage() {
             customCurrencies={customCurrencies}
             onAddDay={addDay}
             onSyncShare={() => setSyncOpen(true)}
+            onOpenSettings={() => setSettingsOpen(true)}
           />
         }
       >
@@ -286,6 +292,7 @@ export default function HomePage() {
           tripTotals={tripTotals}
           dayTotalLabels={dayTotalLabels}
           customCurrencies={customCurrencies}
+          onOpenSettings={() => setSettingsOpen(true)}
         />
         <DragOverlay>
           {activeDrag?.kind === "activity" ? (
@@ -322,6 +329,22 @@ export default function HomePage() {
 
       {syncOpen ? (
         <SyncModal shareUrl={shareUrl} onClose={() => setSyncOpen(false)} onAnnounce={announce} />
+      ) : null}
+
+      {settingsOpen ? (
+        <SettingsModal
+          customCurrencies={customCurrencies}
+          onAddCurrency={addCustomCurrency}
+          onRemoveCurrency={removeCustomCurrency}
+          onResetToDefault={() => {
+            resetToDefault();
+            setActiveDayId(useItineraryStore.getState().days[0]?.id ?? "");
+            setSettingsOpen(false);
+            announce("Trip reset to the sample itinerary.");
+          }}
+          onClose={() => setSettingsOpen(false)}
+          onAnnounce={announce}
+        />
       ) : null}
 
       {confirmTarget?.kind === "remove-day" ? (

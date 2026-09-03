@@ -411,6 +411,15 @@ export const useItineraryStore = create<ItineraryStore>()(
           customCurrencies: customCurrencies.filter((currency) => currency.code !== code),
         });
       },
+
+      resetToDefault: () => {
+        const freshSeed = createSeedItinerary();
+        set({
+          metadata: freshSeed.metadata,
+          days: freshSeed.days.map((day) => ({ ...day, activities: [...day.activities] })),
+          customCurrencies: [],
+        });
+      },
     }),
     {
       name: STORAGE_KEY,

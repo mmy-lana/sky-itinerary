@@ -63,6 +63,7 @@ export interface ItineraryActions {
   loadItinerary(data: ItinerarySnapshot): void;
   addCustomCurrency(currency: CurrencyDefinition): void;
   removeCustomCurrency(code: string): void;
+  resetToDefault(): void;
 }
 
 export type ItineraryStore = ItineraryState & ItineraryActions;

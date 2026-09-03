@@ -40,6 +40,7 @@ export interface TripBoardSkeletonProps {
   customCurrencies: CurrencyDefinition[];
   onAddDay: () => void;
   onSyncShare: () => void;
+  onOpenSettings: () => void;
 }
 
 // Inert pre-mount drag handles: an empty attributes object spreads to nothing in
@@ -87,6 +88,7 @@ export function TripBoardSkeleton({
   customCurrencies,
   onAddDay,
   onSyncShare,
+  onOpenSettings,
 }: TripBoardSkeletonProps) {
   const activityCount = days.reduce((total, day) => total + day.activities.length, 0);
   const activeDay = days.find((day) => day.id === activeDayId) ?? days[0];
@@ -102,6 +104,7 @@ export function TripBoardSkeleton({
           customCurrencies={customCurrencies}
           onAddDay={onAddDay}
           onSyncShare={onSyncShare}
+          onOpenSettings={onOpenSettings}
         />
         <div
           aria-hidden="true"

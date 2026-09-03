@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, MapPin, Plus, Share2 } from "lucide-react";
+import { CalendarDays, MapPin, Plus, Settings, Share2 } from "lucide-react";
 import { cn, formatDayDate, formatMoney, shiftISODate } from "@/lib/utils";
 import type { CurrencyDefinition, TripMetadata } from "@/types/itinerary";
 import { Button } from "@/components/ui/atoms/Button";
@@ -20,6 +20,7 @@ export interface HeaderProps {
   customCurrencies: CurrencyDefinition[];
   onAddDay: () => void;
   onSyncShare: () => void;
+  onOpenSettings?: () => void;
   className?: string;
 }
 
@@ -31,6 +32,7 @@ export function Header({
   customCurrencies,
   onAddDay,
   onSyncShare,
+  onOpenSettings,
   className,
 }: HeaderProps) {
   const lastDate = dayCount > 1 ? shiftISODate(metadata.startDate, dayCount - 1) : null;
@@ -74,6 +76,17 @@ export function Header({
             >
               Sync &amp; Share
             </Button>
+            {onOpenSettings ? (
+              <Button
+                size="md"
+                variant="secondary"
+                className="hidden lg:inline-flex"
+                leadingIcon={Settings}
+                onClick={onOpenSettings}
+              >
+                Settings
+              </Button>
+            ) : null}
             <IconButton
               ariaLabel="Add Day"
               icon={Plus}
@@ -86,6 +99,14 @@ export function Header({
               onClick={onSyncShare}
               className="lg:hidden"
             />
+            {onOpenSettings ? (
+              <IconButton
+                ariaLabel="Open settings"
+                icon={Settings}
+                onClick={onOpenSettings}
+                className="lg:hidden"
+              />
+            ) : null}
           </div>
         </div>
         <div className="scrollbar-thin -mx-4 flex gap-2 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0 lg:pb-4">

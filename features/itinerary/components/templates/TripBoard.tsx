@@ -28,6 +28,7 @@ export interface TripBoardProps {
   tripTotals: TripTotalStat[];
   dayTotalLabels: Record<string, string>;
   customCurrencies: CurrencyDefinition[];
+  onOpenSettings: () => void;
 }
 
 export function TripBoard({
@@ -44,6 +45,7 @@ export function TripBoard({
   tripTotals,
   dayTotalLabels,
   customCurrencies,
+  onOpenSettings,
 }: TripBoardProps) {
   const activityCount = days.reduce((total, day) => total + day.activities.length, 0);
   const activeDay = days.find((day) => day.id === activeDayId) ?? days[0];
@@ -59,6 +61,7 @@ export function TripBoard({
           customCurrencies={customCurrencies}
           onAddDay={onAddDay}
           onSyncShare={onSyncShare}
+          onOpenSettings={onOpenSettings}
         />
         <DayTabs
           days={days}

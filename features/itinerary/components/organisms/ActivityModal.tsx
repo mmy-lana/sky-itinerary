@@ -60,6 +60,7 @@ function toFormState(draft: ActivityDraft): FormState {
 export function ActivityModal({
   mode,
   dayNumber,
+  customCurrencies,
   initialDraft,
   onSave,
   onClose,
@@ -228,24 +229,50 @@ export function ActivityModal({
               </Field>
 
               <Field id="activity-currency" label="Currency">
-                {({ describedBy }) => (
-                  <Select
-                    id="activity-currency"
-                    name="activity-currency"
-                    value={form.currency}
-                    onChange={(event) => setField("currency", event.target.value as CurrencyCode)}
-                    aria-describedby={describedBy}
-                    ref={(element) => {
-                      fieldRefs.current.currency = element;
-                    }}
-                  >
-                    {CURRENCIES.map((option) => (
-                      <option key={option.code} value={option.code}>
-                        {option.code} — {option.label}
-                      </option>
-                    ))}
-                  </Select>
-                )}
+                {({ describedBy }) => {
+                  const standardCodes = new Set(CURRENCIES.map((option) => option.code));
+                  const customCodes = new Set(
+                    customCurrencies.map((option) => option.code),
+                  );
+                  const isOrphan =
+                    !standardCodes.has(form.currency) && !customCodes.has(form.currency);
+                  return (
+                    <Select
+                      id="activity-currency"
+                      name="activity-currency"
+                      value={form.currency}
+                      onChange={(event) => setField("currency", event.target.value as CurrencyCode)}
+                      aria-describedby={describedBy}
+                      ref={(element) => {
+                        fieldRefs.current.currency = element;
+                      }}
+                    >
+                      <optgroup label="Standard Currencies">
+                        {CURRENCIES.map((option) => (
+                          <option key={option.code} value={option.code}>
+                            {option.code} — {option.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                      {customCurrencies.length > 0 ? (
+                        <optgroup label="Custom Currencies">
+                          {customCurrencies.map((option) => (
+                            <option key={option.code} value={option.code}>
+                              {option.code} — {option.label}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ) : null}
+                      {isOrphan ? (
+                        <optgroup label="Removed Currencies">
+                          <option value={form.currency}>
+                            {form.currency} — no longer in your currency list
+                          </option>
+                        </optgroup>
+                      ) : null}
+                    </Select>
+                  );
+                }}
               </Field>
             </div>
 
