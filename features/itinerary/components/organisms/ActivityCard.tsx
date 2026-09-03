@@ -53,10 +53,9 @@ export function ActivityCard({
           {...(dragHandleProps.listeners ?? {})}
           aria-label={`Reorder ${activity.title}`}
           className={cn(
-            "flex h-11 w-9 shrink-0 cursor-grab items-center justify-center self-stretch rounded-lg text-slate-400",
+            "hidden lg:flex h-9 w-7 shrink-0 cursor-grab items-center justify-center self-stretch rounded-lg text-slate-400",
             "transition-colors hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50",
-            "lg:h-9 lg:w-7",
           )}
         >
           <GripVertical aria-hidden="true" className="h-5 w-5" />
@@ -78,7 +77,7 @@ export function ActivityCard({
           <p className="mt-0.5 line-clamp-1 text-xs text-slate-400">{activity.notes}</p>
         ) : null}
       </div>
-      <div className="flex shrink-0 flex-col items-end justify-between gap-2">
+      <div className="flex shrink-0 flex-col items-end justify-start gap-2">
         <div className="flex items-center gap-0.5 lg:opacity-0 lg:transition-opacity lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
           {onMoveToDay ? (
             <IconButton
@@ -110,6 +109,7 @@ export function ActivityCard({
           amount={activity.cost}
           currency={activity.currency}
           customCurrencies={customCurrencies}
+          className="whitespace-nowrap"
         />
       </div>
     </article>

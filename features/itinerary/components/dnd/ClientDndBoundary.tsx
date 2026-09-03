@@ -60,8 +60,7 @@ function mockHandleButton(label: string) {
       type="button"
       aria-label={label}
       className={cn(
-        "flex h-11 w-9 shrink-0 cursor-grab items-center justify-center self-stretch rounded-lg text-slate-400",
-        "lg:h-9 lg:w-7",
+        "hidden lg:flex h-9 w-7 shrink-0 cursor-grab items-center justify-center self-stretch rounded-lg text-slate-400",
       )}
     >
       <GripVertical aria-hidden="true" className="h-5 w-5" />

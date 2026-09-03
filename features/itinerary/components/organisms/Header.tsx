@@ -65,14 +65,18 @@ export function Header({
                       className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-colors group-hover/title:text-sky-600"
                     />
                   </span>
-                  <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs font-normal text-slate-500 sm:text-sm">
-                    <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                    <span className="truncate">{metadata.destination}</span>
+                  <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-normal text-slate-500 sm:text-sm">
+                    <span className="inline-flex min-w-0 max-w-[180px] sm:max-w-none items-center gap-1">
+                      <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">{metadata.destination}</span>
+                    </span>
                     <span aria-hidden="true" className="text-slate-300">
                       ·
                     </span>
-                    <CalendarDays aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                    <span className="shrink-0 tabular-nums">{dateRange}</span>
+                    <span className="inline-flex shrink-0 items-center gap-1">
+                      <CalendarDays aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                      <span className="tabular-nums">{dateRange}</span>
+                    </span>
                   </span>
                 </button>
               </h1>
@@ -81,14 +85,18 @@ export function Header({
                 <h1 className="truncate text-lg font-semibold text-slate-900 sm:text-xl">
                   {metadata.title}
                 </h1>
-                <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-slate-500 sm:text-sm">
-                  <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">{metadata.destination}</span>
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500 sm:text-sm">
+                  <span className="inline-flex min-w-0 max-w-[180px] sm:max-w-none items-center gap-1">
+                    <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{metadata.destination}</span>
+                  </span>
                   <span aria-hidden="true" className="text-slate-300">
                     ·
                   </span>
-                  <CalendarDays aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-                  <span className="shrink-0 tabular-nums">{dateRange}</span>
+                  <span className="inline-flex shrink-0 items-center gap-1">
+                    <CalendarDays aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                    <span className="tabular-nums">{dateRange}</span>
+                  </span>
                 </p>
               </>
             )}
