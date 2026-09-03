@@ -28,6 +28,7 @@ import {
   useItineraryStore,
 } from "@/features/itinerary/store/useItineraryStore";
 import { useHashItinerary } from "@/features/itinerary/hooks/useHashItinerary";
+import { useDayTabDwell } from "@/features/itinerary/hooks/useDayTabDwell";
 import { TripBoard } from "@/features/itinerary/components/templates/TripBoard";
 import {
   ClientDndBoundary,
@@ -37,6 +38,7 @@ import { ActivityCard } from "@/features/itinerary/components/organisms/Activity
 import { ActivityModal } from "@/features/itinerary/components/organisms/ActivityModal";
 import { SyncModal } from "@/features/itinerary/components/organisms/SyncModal";
 import { SettingsModal } from "@/features/itinerary/components/organisms/SettingsModal";
+import { MoveToDayDialog } from "@/features/itinerary/components/organisms/MoveToDayDialog";
 import { ConfirmDialog } from "@/components/ui/molecules/ConfirmDialog";
 
 type ActiveDrag =
@@ -108,10 +110,16 @@ export default function HomePage() {
   const [activityModal, setActivityModal] = useState<ActivityModalState | null>(null);
   const [syncOpen, setSyncOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [moveTarget, setMoveTarget] = useState<ActivityItem | null>(null);
   const [confirmTarget, setConfirmTarget] = useState<ConfirmTarget>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const hashNotice = useHashItinerary();
+  const dwell = useDayTabDwell(activeDayId, setActiveDayId);
+
+  const moveCurrentDayId =
+    days.find((day) => day.activities.some((activity) => activity.id === moveTarget?.id))?.id ??
+    "";
 
   useEffect(() => {
     if (!notice) {
@@ -179,6 +187,7 @@ export default function HomePage() {
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
+    dwell.reset();
     const { active, over } = event;
     if (over) {
       const activeData = active.data.current as
@@ -200,6 +209,10 @@ export default function HomePage() {
           }
         } else if (overData?.type === "day-body") {
           moveActivityToDay(activityId, overData.dayId as string);
+        } else if (overData?.type === "day-tab") {
+          moveActivityToDay(activityId, overData.dayId as string);
+        } else if (overData?.type === "day") {
+          moveActivityToDay(activityId, over.id as string);
         }
       } else if (activeData?.type === "day" || activeData?.type === "day-tab") {
         const sourceDayId =
@@ -215,6 +228,7 @@ export default function HomePage() {
   };
 
   const handleDragCancel = () => {
+    dwell.reset();
     setActiveDrag(null);
   };
 
@@ -275,6 +289,7 @@ export default function HomePage() {
           sensors={sensors}
           collisionDetection={closestCenter}
           onDragStart={handleDragStart}
+          onDragOver={dwell.trackDragOver}
           onDragEnd={handleDragEnd}
           onDragCancel={handleDragCancel}
         >
@@ -289,6 +304,7 @@ export default function HomePage() {
           onEditActivity={openEditActivity}
           onDeleteActivity={handleDeleteActivity}
           onRemoveDay={handleRemoveDay}
+          onMoveToDay={setMoveTarget}
           tripTotals={tripTotals}
           dayTotalLabels={dayTotalLabels}
           customCurrencies={customCurrencies}
@@ -344,6 +360,22 @@ export default function HomePage() {
           }}
           onClose={() => setSettingsOpen(false)}
           onAnnounce={announce}
+        />
+      ) : null}
+
+      {moveTarget ? (
+        <MoveToDayDialog
+          activity={moveTarget}
+          days={days}
+          currentDayId={moveCurrentDayId}
+          dayTotalLabels={dayTotalLabels}
+          onMove={(dayId) => {
+            moveActivityToDay(moveTarget.id, dayId);
+            const dayNumber = days.find((day) => day.id === dayId)?.dayNumber ?? 1;
+            announce(`Moved to Day ${dayNumber}`);
+            setMoveTarget(null);
+          }}
+          onClose={() => setMoveTarget(null)}
         />
       ) : null}
 

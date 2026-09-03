@@ -1,7 +1,7 @@
 "use client";
 
 import type { DraggableAttributes, DraggableSyntheticListeners } from "@dnd-kit/core";
-import { GripVertical, MapPin, Pencil, Trash2 } from "lucide-react";
+import { ArrowRightLeft, GripVertical, MapPin, Pencil, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ActivityItem } from "@/types/itinerary";
 import { CategoryBadge } from "@/features/itinerary/components/molecules/CategoryBadge";
@@ -19,6 +19,7 @@ export interface ActivityCardProps {
   activity: ActivityItem;
   onEdit?: (activity: ActivityItem) => void;
   onDelete?: (activity: ActivityItem) => void;
+  onMoveToDay?: (activity: ActivityItem) => void;
   dragHandleProps?: DragHandleProps;
   isDragging?: boolean;
   isOverlay?: boolean;
@@ -28,6 +29,7 @@ export function ActivityCard({
   activity,
   onEdit,
   onDelete,
+  onMoveToDay,
   dragHandleProps,
   isDragging = false,
   isOverlay = false,
@@ -78,6 +80,14 @@ export function ActivityCard({
       </div>
       <div className="flex shrink-0 flex-col items-end justify-between gap-2">
         <div className="flex items-center gap-0.5 lg:opacity-0 lg:transition-opacity lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
+          {onMoveToDay ? (
+            <IconButton
+              size="sm"
+              ariaLabel={`Move ${activity.title} to another day`}
+              icon={ArrowRightLeft}
+              onClick={() => onMoveToDay(activity)}
+            />
+          ) : null}
           {onEdit ? (
             <IconButton
               size="sm"

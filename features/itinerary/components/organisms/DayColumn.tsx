@@ -21,6 +21,7 @@ export interface DayColumnProps {
   onEditActivity: (activity: ActivityItem) => void;
   onDeleteActivity: (activity: ActivityItem) => void;
   onRemoveDay: (day: DayPlan) => void;
+  onMoveToDay: (activity: ActivityItem) => void;
 }
 
 export function DayColumn({
@@ -33,6 +34,7 @@ export function DayColumn({
   onEditActivity,
   onDeleteActivity,
   onRemoveDay,
+  onMoveToDay,
 }: DayColumnProps) {
   const { setNodeRef, isOver } = useDroppable({
     id: variant === "timeline" ? `${day.id}:body-mobile` : `${day.id}:body`,
@@ -130,6 +132,7 @@ export function DayColumn({
                       dayId={day.id}
                       onEdit={onEditActivity}
                       onDelete={onDeleteActivity}
+                      onMove={onMoveToDay}
                     />
                   </div>
                 ))}
@@ -159,6 +162,7 @@ export function DayColumn({
                   dayId={day.id}
                   onEdit={onEditActivity}
                   onDelete={onDeleteActivity}
+                  onMove={onMoveToDay}
                 />
               ))}
             </SortableContext>

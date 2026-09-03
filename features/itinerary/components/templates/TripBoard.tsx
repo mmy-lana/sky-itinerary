@@ -25,6 +25,7 @@ export interface TripBoardProps {
   onEditActivity: (activity: ActivityItem) => void;
   onDeleteActivity: (activity: ActivityItem) => void;
   onRemoveDay: (day: DayPlan) => void;
+  onMoveToDay: (activity: ActivityItem) => void;
   tripTotals: TripTotalStat[];
   dayTotalLabels: Record<string, string>;
   customCurrencies: CurrencyDefinition[];
@@ -42,6 +43,7 @@ export function TripBoard({
   onEditActivity,
   onDeleteActivity,
   onRemoveDay,
+  onMoveToDay,
   tripTotals,
   dayTotalLabels,
   customCurrencies,
@@ -98,6 +100,7 @@ export function TripBoard({
                       onEditActivity={onEditActivity}
                       onDeleteActivity={onDeleteActivity}
                       onRemoveDay={onRemoveDay}
+                      onMoveToDay={onMoveToDay}
                     />
                   ))}
                 </div>
@@ -114,6 +117,7 @@ export function TripBoard({
                   onEditActivity={onEditActivity}
                   onDeleteActivity={onDeleteActivity}
                   onRemoveDay={onRemoveDay}
+                  onMoveToDay={onMoveToDay}
                 />
               ) : null}
             </div>

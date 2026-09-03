@@ -76,3 +76,4 @@ export const CURRENCIES: CurrencyOption[] = CURRENCY_CODES.map((code) => ({
 export const STORAGE_KEY = "sky-itinerary-v1";
 export const HASH_PREFIX = "plan";
 export const MAX_DAYS = 30;
+export const TAB_DWELL_DELAY_MS = 500;

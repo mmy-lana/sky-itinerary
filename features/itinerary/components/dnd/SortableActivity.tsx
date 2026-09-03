@@ -11,6 +11,7 @@ export interface SortableActivityProps {
   dayId: string;
   onEdit: (activity: ActivityItem) => void;
   onDelete: (activity: ActivityItem) => void;
+  onMove: (activity: ActivityItem) => void;
 }
 
 export function SortableActivity({
@@ -18,6 +19,7 @@ export function SortableActivity({
   dayId,
   onEdit,
   onDelete,
+  onMove,
 }: SortableActivityProps) {
   const {
     attributes,
@@ -41,6 +43,7 @@ export function SortableActivity({
         activity={activity}
         onEdit={onEdit}
         onDelete={onDelete}
+        onMoveToDay={onMove}
         dragHandleProps={{ attributes, listeners }}
         isDragging={isDragging}
       />

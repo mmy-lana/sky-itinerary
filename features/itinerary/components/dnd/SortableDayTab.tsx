@@ -21,10 +21,11 @@ export function SortableDayTab({
   onSelect,
   tabRef,
 }: SortableDayTabProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: `${day.id}:tab`,
-    data: { type: "day-tab", dayId: day.id },
-  });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging, isOver } =
+    useSortable({
+      id: `${day.id}:tab`,
+      data: { type: "day-tab", dayId: day.id },
+    });
 
   return (
     <button
@@ -47,6 +48,7 @@ export function SortableDayTab({
           ? "border-sky-600 bg-sky-600 text-white shadow-sm"
           : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
         isDragging && "opacity-70 shadow-lg ring-2 ring-sky-400/50",
+        isOver && "ring-2 ring-sky-400/70",
       )}
     >
       <span className="font-semibold">Day {day.dayNumber}</span>

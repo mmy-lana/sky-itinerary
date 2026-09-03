@@ -13,6 +13,7 @@ export interface SortableDayProps {
   onEditActivity: (activity: ActivityItem) => void;
   onDeleteActivity: (activity: ActivityItem) => void;
   onRemoveDay: (day: DayPlan) => void;
+  onMoveToDay: (activity: ActivityItem) => void;
 }
 
 export function SortableDay({
@@ -22,6 +23,7 @@ export function SortableDay({
   onEditActivity,
   onDeleteActivity,
   onRemoveDay,
+  onMoveToDay,
 }: SortableDayProps) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: day.id,
@@ -44,6 +46,7 @@ export function SortableDay({
         onEditActivity={onEditActivity}
         onDeleteActivity={onDeleteActivity}
         onRemoveDay={onRemoveDay}
+        onMoveToDay={onMoveToDay}
       />
     </div>
   );
