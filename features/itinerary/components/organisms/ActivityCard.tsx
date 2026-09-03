@@ -16,8 +16,8 @@ export interface DragHandleProps {
 
 export interface ActivityCardProps {
   activity: ActivityItem;
-  onEdit: (activity: ActivityItem) => void;
-  onDelete: (activity: ActivityItem) => void;
+  onEdit?: (activity: ActivityItem) => void;
+  onDelete?: (activity: ActivityItem) => void;
   dragHandleProps?: DragHandleProps;
   isDragging?: boolean;
   isOverlay?: boolean;
@@ -48,7 +48,7 @@ export function ActivityCard({
           {...(dragHandleProps.listeners ?? {})}
           aria-label={`Reorder ${activity.title}`}
           className={cn(
-            "flex h-11 w-9 shrink-0 cursor-grab touch-none items-center justify-center self-stretch rounded-lg text-slate-400",
+            "flex h-11 w-9 shrink-0 cursor-grab items-center justify-center self-stretch rounded-lg text-slate-400",
             "transition-colors hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50",
             "lg:h-9 lg:w-7",
@@ -75,19 +75,23 @@ export function ActivityCard({
       </div>
       <div className="flex shrink-0 flex-col items-end justify-between gap-2">
         <div className="flex items-center gap-0.5 lg:opacity-0 lg:transition-opacity lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
-          <IconButton
-            size="sm"
-            ariaLabel={`Edit ${activity.title}`}
-            icon={Pencil}
-            onClick={() => onEdit(activity)}
-          />
-          <IconButton
-            size="sm"
-            variant="destructive"
-            ariaLabel={`Delete ${activity.title}`}
-            icon={Trash2}
-            onClick={() => onDelete(activity)}
-          />
+          {onEdit ? (
+            <IconButton
+              size="sm"
+              ariaLabel={`Edit ${activity.title}`}
+              icon={Pencil}
+              onClick={() => onEdit(activity)}
+            />
+          ) : null}
+          {onDelete ? (
+            <IconButton
+              size="sm"
+              variant="destructive"
+              ariaLabel={`Delete ${activity.title}`}
+              icon={Trash2}
+              onClick={() => onDelete(activity)}
+            />
+          ) : null}
         </div>
         <MoneyText amount={activity.cost} currency={activity.currency} />
       </div>

@@ -1,28 +1,345 @@
 "use client";
 
-import { Compass } from "lucide-react";
-import { EmptyState } from "@/components/ui/atoms/EmptyState";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragStartEvent,
+} from "@dnd-kit/core";
+import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
+import type { ActivityDraft, ActivityItem, DayPlan } from "@/types/itinerary";
+import { CURRENCY_CODES } from "@/lib/constants";
+import { formatDayDate, formatMoney } from "@/lib/utils";
+import { generateShareableUrl } from "@/lib/sync";
+import {
+  selectDayTotals,
+  selectTripTotals,
+  useItineraryStore,
+} from "@/features/itinerary/store/useItineraryStore";
+import { useHashItinerary } from "@/features/itinerary/hooks/useHashItinerary";
+import { TripBoard } from "@/features/itinerary/components/templates/TripBoard";
+import { ActivityCard } from "@/features/itinerary/components/organisms/ActivityCard";
+import { ActivityModal } from "@/features/itinerary/components/organisms/ActivityModal";
+import { SyncModal } from "@/features/itinerary/components/organisms/SyncModal";
+import { ConfirmDialog } from "@/components/ui/molecules/ConfirmDialog";
+
+type ActiveDrag =
+  | { kind: "activity"; activity: ActivityItem }
+  | { kind: "day"; day: DayPlan }
+  | null;
+
+interface ActivityModalState {
+  mode: "add" | "edit";
+  dayId: string;
+  activity?: ActivityItem;
+}
+
+type ConfirmTarget =
+  | { kind: "remove-day"; day: DayPlan }
+  | { kind: "delete-activity"; activity: ActivityItem }
+  | null;
+
+const DEFAULT_ADD_DRAFT: ActivityDraft = {
+  title: "",
+  category: "Sightseeing",
+  startTime: "09:00",
+  endTime: "10:00",
+  currency: "JPY",
+};
+
+function toActivityDraft(activity: ActivityItem): ActivityDraft {
+  return {
+    title: activity.title,
+    category: activity.category,
+    startTime: activity.startTime,
+    endTime: activity.endTime,
+    location: activity.location,
+    notes: activity.notes,
+    cost: activity.cost,
+    currency: activity.currency,
+  };
+}
+
+function formatDayTotalsLabel(day: DayPlan): string {
+  const totals = selectDayTotals(day);
+  const parts = CURRENCY_CODES.filter((code) => totals[code] > 0).map((code) =>
+    formatMoney(totals[code], code),
+  );
+  return parts.join(" + ");
+}
 
 export default function HomePage() {
+  const metadata = useItineraryStore((state) => state.metadata);
+  const days = useItineraryStore((state) => state.days);
+  const reorderDays = useItineraryStore((state) => state.reorderDays);
+  const reorderActivities = useItineraryStore((state) => state.reorderActivities);
+  const moveActivityToDay = useItineraryStore((state) => state.moveActivityToDay);
+  const addDay = useItineraryStore((state) => state.addDay);
+  const removeDay = useItineraryStore((state) => state.removeDay);
+  const addActivity = useItineraryStore((state) => state.addActivity);
+  const updateActivity = useItineraryStore((state) => state.updateActivity);
+  const deleteActivity = useItineraryStore((state) => state.deleteActivity);
+
+  const [activeDrag, setActiveDrag] = useState<ActiveDrag>(null);
+  const [activeDayId, setActiveDayId] = useState<string>(() => days[0]?.id ?? "");
+  const [activityModal, setActivityModal] = useState<ActivityModalState | null>(null);
+  const [syncOpen, setSyncOpen] = useState(false);
+  const [confirmTarget, setConfirmTarget] = useState<ConfirmTarget>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const hashNotice = useHashItinerary();
+
+  useEffect(() => {
+    if (!notice) {
+      return;
+    }
+    const timer = window.setTimeout(() => setNotice(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const tripTotals = useMemo(() => {
+    const totals = selectTripTotals(days);
+    return CURRENCY_CODES.filter((code) => totals[code] > 0).map((code) => ({
+      currency: code,
+      amount: totals[code],
+    }));
+  }, [days]);
+
+  const dayTotalLabels = useMemo(() => {
+    const labels: Record<string, string> = {};
+    for (const day of days) {
+      labels[day.id] = formatDayTotalsLabel(day);
+    }
+    return labels;
+  }, [days]);
+
+  const shareUrl = useMemo(
+    () => (syncOpen ? generateShareableUrl({ metadata, days }) : ""),
+    [syncOpen, metadata, days],
+  );
+
+  const announce = useCallback((message: string) => {
+    setNotice(message);
+  }, []);
+
+  const handleDragStart = (event: DragStartEvent) => {
+    const data = event.active.data.current as
+      | { type?: string; dayId?: string }
+      | undefined;
+    if (!data) {
+      return;
+    }
+    if (data.type === "activity") {
+      const activity = days
+        .flatMap((day) => day.activities)
+        .find((item) => item.id === event.active.id);
+      if (activity) {
+        setActiveDrag({ kind: "activity", activity });
+      }
+    } else if (data.type === "day") {
+      const day = days.find((item) => item.id === event.active.id);
+      if (day) {
+        setActiveDrag({ kind: "day", day });
+      }
+    } else if (data.type === "day-tab") {
+      const day = days.find((item) => item.id === data.dayId);
+      if (day) {
+        setActiveDrag({ kind: "day", day });
+      }
+    }
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (over) {
+      const activeData = active.data.current as
+        | { type?: string; dayId?: string }
+        | undefined;
+      const overData = over.data.current as
+        | { type?: string; dayId?: string; sortable?: { index: number } }
+        | undefined;
+
+      if (activeData?.type === "activity") {
+        const activityId = active.id as string;
+        if (overData?.type === "activity") {
+          const sourceDayId = activeData.dayId as string;
+          const targetDayId = overData.dayId as string;
+          if (sourceDayId === targetDayId) {
+            reorderActivities(sourceDayId, activityId, over.id as string);
+          } else {
+            moveActivityToDay(activityId, targetDayId, overData.sortable?.index);
+          }
+        } else if (overData?.type === "day-body") {
+          moveActivityToDay(activityId, overData.dayId as string);
+        }
+      } else if (activeData?.type === "day" || activeData?.type === "day-tab") {
+        const sourceDayId =
+          activeData.type === "day" ? (active.id as string) : (activeData.dayId as string);
+        if (overData?.type === "day" || overData?.type === "day-tab") {
+          const targetDayId =
+            overData.type === "day" ? (over.id as string) : (overData.dayId as string);
+          reorderDays(sourceDayId, targetDayId);
+        }
+      }
+    }
+    setActiveDrag(null);
+  };
+
+  const handleDragCancel = () => {
+    setActiveDrag(null);
+  };
+
+  const openAddActivity = (dayId: string) => {
+    setActivityModal({ mode: "add", dayId });
+  };
+
+  const openEditActivity = (activity: ActivityItem) => {
+    const day = days.find((item) =>
+      item.activities.some((candidate) => candidate.id === activity.id),
+    );
+    setActivityModal({
+      mode: "edit",
+      dayId: day?.id ?? days[0]?.id ?? "",
+      activity,
+    });
+  };
+
+  const handleSaveActivity = (draft: ActivityDraft) => {
+    if (!activityModal) {
+      return;
+    }
+    if (activityModal.mode === "add") {
+      addActivity(activityModal.dayId, draft);
+    } else if (activityModal.activity) {
+      updateActivity(activityModal.activity.id, draft);
+    }
+    setActivityModal(null);
+  };
+
+  const handleRemoveDay = (day: DayPlan) => {
+    setConfirmTarget({ kind: "remove-day", day });
+  };
+
+  const handleDeleteActivity = (activity: ActivityItem) => {
+    setConfirmTarget({ kind: "delete-activity", activity });
+  };
+
   return (
-    <main
-      id="main"
-      className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col items-center justify-center px-6 py-16"
-    >
-      <h1 className="text-balance text-center text-3xl font-semibold text-slate-900 sm:text-4xl">
-        Sky Itinerary
-      </h1>
-      <p className="mt-3 text-balance text-center text-base text-slate-600">
-        Plan, reorder, and share luxury travel itineraries — no server required.
-      </p>
-      <div className="mt-10 w-full">
-        <EmptyState
-          icon={Compass}
-          title="No Trip Board Yet"
-          description="The itinerary board is under construction. Check back soon to start planning your journey."
-          size="full"
+    <>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+        onDragCancel={handleDragCancel}
+      >
+        <TripBoard
+          metadata={metadata}
+          days={days}
+          activeDayId={activeDayId}
+          onSelectDay={setActiveDayId}
+          onAddDay={addDay}
+          onSyncShare={() => setSyncOpen(true)}
+          onAddActivity={openAddActivity}
+          onEditActivity={openEditActivity}
+          onDeleteActivity={handleDeleteActivity}
+          onRemoveDay={handleRemoveDay}
+          tripTotals={tripTotals}
+          dayTotalLabels={dayTotalLabels}
         />
-      </div>
-    </main>
+        <DragOverlay>
+          {activeDrag?.kind === "activity" ? (
+            <ActivityCard activity={activeDrag.activity} isOverlay />
+          ) : activeDrag?.kind === "day" ? (
+            <div className="w-[340px] rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-xl ring-2 ring-sky-400/60">
+              <p className="text-sm font-semibold text-slate-900">
+                Day {activeDrag.day.dayNumber}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-400">
+                {formatDayDate(activeDrag.day.date)} · {activeDrag.day.activities.length}{" "}
+                {activeDrag.day.activities.length === 1 ? "activity" : "activities"}
+              </p>
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
+
+      {activityModal ? (
+        <ActivityModal
+          mode={activityModal.mode}
+          dayNumber={days.find((day) => day.id === activityModal.dayId)?.dayNumber ?? 1}
+          initialDraft={
+            activityModal.mode === "edit" && activityModal.activity
+              ? toActivityDraft(activityModal.activity)
+              : DEFAULT_ADD_DRAFT
+          }
+          onSave={handleSaveActivity}
+          onClose={() => setActivityModal(null)}
+        />
+      ) : null}
+
+      {syncOpen ? (
+        <SyncModal shareUrl={shareUrl} onClose={() => setSyncOpen(false)} onAnnounce={announce} />
+      ) : null}
+
+      {confirmTarget?.kind === "remove-day" ? (
+        <ConfirmDialog
+          title={`Remove Day ${confirmTarget.day.dayNumber}?`}
+          message="This removes the day and every activity in it. This cannot be undone."
+          confirmLabel="Remove Day"
+          confirmLoadingLabel="Removing…"
+          cancelLabel="Cancel"
+          onConfirm={() => {
+            removeDay(confirmTarget.day.id);
+            const remainingDays = useItineraryStore.getState().days;
+            setActiveDayId((current) =>
+              remainingDays.some((day) => day.id === current)
+                ? current
+                : remainingDays[0]?.id ?? "",
+            );
+            setConfirmTarget(null);
+          }}
+          onCancel={() => setConfirmTarget(null)}
+        />
+      ) : null}
+
+      {confirmTarget?.kind === "delete-activity" ? (
+        <ConfirmDialog
+          title="Delete this activity?"
+          message={`“${confirmTarget.activity.title}” will be removed from the itinerary.`}
+          confirmLabel="Delete Activity"
+          confirmLoadingLabel="Deleting…"
+          cancelLabel="Cancel"
+          onConfirm={() => {
+            deleteActivity(confirmTarget.activity.id);
+            setConfirmTarget(null);
+          }}
+          onCancel={() => setConfirmTarget(null)}
+        />
+      ) : null}
+
+      {notice || hashNotice ? (
+        <p
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl bg-slate-900/90 px-4 py-2.5 text-center text-xs font-medium text-white shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none"
+        >
+          {notice ?? hashNotice}
+        </p>
+      ) : null}
+    </>
   );
 }

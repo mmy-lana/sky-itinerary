@@ -69,7 +69,7 @@ export function DayColumn({
             {...(dragHandleProps.listeners ?? {})}
             aria-label={`Reorder Day ${day.dayNumber}`}
             className={cn(
-              "flex h-11 w-9 shrink-0 cursor-grab touch-none items-center justify-center self-stretch rounded-lg text-slate-400",
+              "flex h-11 w-9 shrink-0 cursor-grab items-center justify-center self-stretch rounded-lg text-slate-400",
               "transition-colors hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50",
               "lg:h-9 lg:w-7",

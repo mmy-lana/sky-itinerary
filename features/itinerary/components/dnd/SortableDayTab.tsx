@@ -40,7 +40,7 @@ export function SortableDayTab({
       tabIndex={active ? 0 : -1}
       onClick={() => onSelect(day.id)}
       className={cn(
-        "flex h-11 shrink-0 cursor-grab touch-none items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium tabular-nums",
+        "flex h-11 shrink-0 cursor-grab items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium tabular-nums",
         "transition-colors active:cursor-grabbing",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50",
         active
