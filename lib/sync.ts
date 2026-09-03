@@ -1,0 +1,103 @@
+import {
+  compressToEncodedURIComponent,
+  decompressFromEncodedURIComponent,
+} from "lz-string";
+import { z } from "zod";
+import { MAX_DAYS } from "@/lib/constants";
+import type { ItineraryData } from "@/types/itinerary";
+
+export type SyncResult =
+  | { ok: true; data: ItineraryData }
+  | { ok: false; reason: "empty" | "corrupt" | "invalid" };
+
+const CATEGORY_VALUES = [
+  "Flight",
+  "Lodging",
+  "Food",
+  "Sightseeing",
+  "Transport",
+  "Meeting",
+] as const;
+
+const CURRENCY_VALUES = ["JPY", "USD", "EUR", "GBP", "SGD", "AUD", "CHF"] as const;
+
+const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+const categorySchema = z.enum(CATEGORY_VALUES);
+const currencySchema = z.enum(CURRENCY_VALUES);
+const timeSchema = z.string().regex(TIME_PATTERN, "Time must match HH:mm");
+
+const activitySchema = z
+  .object({
+    id: z.string().min(1).max(64),
+    title: z.string().min(1).max(120),
+    category: categorySchema,
+    startTime: timeSchema,
+    endTime: timeSchema,
+    location: z.string().max(200).optional(),
+    notes: z.string().max(500).optional(),
+    cost: z.number().min(0).finite().optional(),
+    currency: currencySchema,
+  })
+  .refine((activity) => activity.endTime > activity.startTime, {
+    message: "endTime must be later than startTime",
+    path: ["endTime"],
+  });
+
+const daySchema = z.object({
+  id: z.string().min(1).max(64),
+  dayNumber: z.number().int().min(1).max(MAX_DAYS),
+  date: z.string().regex(DATE_PATTERN, "Date must be yyyy-MM-dd"),
+  activities: z.array(activitySchema),
+});
+
+const itinerarySchema: z.ZodType<ItineraryData> = z.object({
+  metadata: z.object({
+    title: z.string().min(1).max(120),
+    destination: z.string().min(1).max(120),
+    startDate: z.string().regex(DATE_PATTERN, "Date must be yyyy-MM-dd"),
+  }),
+  days: z.array(daySchema).min(1).max(MAX_DAYS),
+});
+
+export function compressItinerary(data: ItineraryData): string {
+  const serialized = JSON.stringify({
+    metadata: data.metadata,
+    days: data.days,
+  });
+  return compressToEncodedURIComponent(serialized);
+}
+
+export function decompressItinerary(payload: string): SyncResult {
+  if (!payload || payload.trim().length === 0) {
+    return { ok: false, reason: "empty" };
+  }
+
+  const decompressed = decompressFromEncodedURIComponent(payload);
+  if (decompressed === null || decompressed === "") {
+    return { ok: false, reason: "corrupt" };
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(decompressed);
+  } catch {
+    return { ok: false, reason: "corrupt" };
+  }
+
+  const result = itinerarySchema.safeParse(parsed);
+  if (!result.success) {
+    return { ok: false, reason: "invalid" };
+  }
+
+  return { ok: true, data: result.data };
+}
+
+export function generateShareableUrl(data: ItineraryData): string {
+  if (typeof window === "undefined") {
+    return "";
+  }
+  const { origin, pathname } = window.location;
+  return `${origin}${pathname}#plan=${compressItinerary(data)}`;
+}
