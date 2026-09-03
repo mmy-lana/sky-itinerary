@@ -13,6 +13,7 @@ import { Header, type TripTotalStat } from "@/features/itinerary/components/orga
 import { DayTabs } from "@/features/itinerary/components/organisms/DayTabs";
 import { DayColumn } from "@/features/itinerary/components/organisms/DayColumn";
 import { SortableDay } from "@/features/itinerary/components/dnd/SortableDay";
+import { useMediaQuery } from "@/features/itinerary/hooks/useMediaQuery";
 
 export interface TripBoardProps {
   metadata: TripMetadata;
@@ -55,6 +56,7 @@ export function TripBoard({
 }: TripBoardProps) {
   const activityCount = days.reduce((total, day) => total + day.activities.length, 0);
   const activeDay = days.find((day) => day.id === activeDayId) ?? days[0];
+  const isMobile = useMediaQuery("(max-width: 1023px)");
 
   return (
     <div className="min-h-dvh overflow-x-clip">
@@ -69,13 +71,15 @@ export function TripBoard({
           onSyncShare={onSyncShare}
           onOpenSettings={onOpenSettings}
         />
-        <DayTabs
-          days={days}
-          activeDayId={activeDay?.id ?? ""}
-          dayTotalLabels={dayTotalLabels}
-          onSelectDay={onSelectDay}
-          className="border-b border-slate-200/80 bg-white/75 backdrop-blur-xl lg:hidden"
-        />
+        {isMobile ? (
+          <DayTabs
+            days={days}
+            activeDayId={activeDay?.id ?? ""}
+            dayTotalLabels={dayTotalLabels}
+            onSelectDay={onSelectDay}
+            className="border-b border-slate-200/80 bg-white/75 backdrop-blur-xl lg:hidden"
+          />
+        ) : null}
       </div>
 
       <main id="main" className="mx-auto w-full max-w-[1440px] px-4 pb-12 pt-4 sm:px-6 lg:pt-6">
@@ -88,47 +92,51 @@ export function TripBoard({
           />
         ) : (
           <>
-            <div className="hidden lg:block">
-              <SortableContext
-                id="days"
-                items={days.map((day) => day.id)}
-                strategy={horizontalListSortingStrategy}
-              >
-                <div className="scrollbar-thin flex gap-6 overflow-x-auto overscroll-x-contain pb-4">
-                  {days.map((day) => (
-                    <SortableDay
-                      key={day.id}
-                      day={day}
-                      dayTotalLabel={dayTotalLabels[day.id] ?? ""}
-                      activeDragType={activeDragType}
-                      activeOverDayId={activeOverDayId}
-                      onAddActivity={onAddActivity}
-                      onEditActivity={onEditActivity}
-                      onDeleteActivity={onDeleteActivity}
-                      onRemoveDay={onRemoveDay}
-                      onMoveToDay={onMoveToDay}
-                    />
-                  ))}
-                </div>
-              </SortableContext>
-            </div>
+            {!isMobile ? (
+              <div className="hidden lg:block">
+                <SortableContext
+                  id="days"
+                  items={days.map((day) => day.id)}
+                  strategy={horizontalListSortingStrategy}
+                >
+                  <div className="scrollbar-thin flex gap-6 overflow-x-auto overscroll-x-contain pb-4">
+                    {days.map((day) => (
+                      <SortableDay
+                        key={day.id}
+                        day={day}
+                        dayTotalLabel={dayTotalLabels[day.id] ?? ""}
+                        activeDragType={activeDragType}
+                        activeOverDayId={activeOverDayId}
+                        onAddActivity={onAddActivity}
+                        onEditActivity={onEditActivity}
+                        onDeleteActivity={onDeleteActivity}
+                        onRemoveDay={onRemoveDay}
+                        onMoveToDay={onMoveToDay}
+                      />
+                    ))}
+                  </div>
+                </SortableContext>
+              </div>
+            ) : null}
 
-            <div className="lg:hidden">
-              {activeDay ? (
-                <DayColumn
-                  day={activeDay}
-                  variant="timeline"
-                  dayTotalLabel={dayTotalLabels[activeDay.id] ?? ""}
-                  activeDragType={activeDragType}
-                  activeOverDayId={activeOverDayId}
-                  onAddActivity={onAddActivity}
-                  onEditActivity={onEditActivity}
-                  onDeleteActivity={onDeleteActivity}
-                  onRemoveDay={onRemoveDay}
-                  onMoveToDay={onMoveToDay}
-                />
-              ) : null}
-            </div>
+            {isMobile ? (
+              <div className="lg:hidden">
+                {activeDay ? (
+                  <DayColumn
+                    day={activeDay}
+                    variant="timeline"
+                    dayTotalLabel={dayTotalLabels[activeDay.id] ?? ""}
+                    activeDragType={activeDragType}
+                    activeOverDayId={activeOverDayId}
+                    onAddActivity={onAddActivity}
+                    onEditActivity={onEditActivity}
+                    onDeleteActivity={onDeleteActivity}
+                    onRemoveDay={onRemoveDay}
+                    onMoveToDay={onMoveToDay}
+                  />
+                ) : null}
+              </div>
+            ) : null}
           </>
         )}
       </main>

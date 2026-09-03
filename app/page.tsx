@@ -231,44 +231,47 @@ export default function HomePage() {
 
   const handleDragEnd = (event: DragEndEvent) => {
     dwell.reset();
-    setActiveOverDayId(null);
     const { active, over } = event;
-    if (over) {
-      const activeData = active.data.current as
-        | { type?: string; dayId?: string }
-        | undefined;
-      const overData = over.data.current as
-        | { type?: string; dayId?: string; sortable?: { index: number } }
-        | undefined;
+    if (!over) {
+      setActiveDrag(null);
+      setActiveOverDayId(null);
+      return;
+    }
+    const activeData = active.data.current as
+      | { type?: string; dayId?: string }
+      | undefined;
+    const overData = over.data.current as
+      | { type?: string; dayId?: string; sortable?: { index: number } }
+      | undefined;
 
-      if (activeData?.type === "activity") {
-        const activityId = active.id as string;
-        if (overData?.type === "activity") {
-          const sourceDayId = activeData.dayId as string;
-          const targetDayId = overData.dayId as string;
-          if (sourceDayId === targetDayId) {
-            reorderActivities(sourceDayId, activityId, over.id as string);
-          } else {
-            moveActivityToDay(activityId, targetDayId, overData.sortable?.index);
-          }
-        } else if (overData?.type === "day-body") {
-          moveActivityToDay(activityId, overData.dayId as string);
-        } else if (overData?.type === "day-tab") {
-          moveActivityToDay(activityId, overData.dayId as string);
-        } else if (overData?.type === "day") {
-          moveActivityToDay(activityId, over.id as string);
+    if (activeData?.type === "activity") {
+      const activityId = active.id as string;
+      if (overData?.type === "activity") {
+        const sourceDayId = activeData.dayId as string;
+        const targetDayId = overData.dayId as string;
+        if (sourceDayId === targetDayId) {
+          reorderActivities(sourceDayId, activityId, over.id as string);
+        } else {
+          moveActivityToDay(activityId, targetDayId, overData.sortable?.index);
         }
-      } else if (activeData?.type === "day" || activeData?.type === "day-tab") {
-        const sourceDayId =
-          activeData.type === "day" ? (active.id as string) : (activeData.dayId as string);
-        if (overData?.type === "day" || overData?.type === "day-tab") {
-          const targetDayId =
-            overData.type === "day" ? (over.id as string) : (overData.dayId as string);
-          reorderDays(sourceDayId, targetDayId);
-        }
+      } else if (overData?.type === "day-body") {
+        moveActivityToDay(activityId, overData.dayId as string);
+      } else if (overData?.type === "day-tab") {
+        moveActivityToDay(activityId, overData.dayId as string);
+      } else if (overData?.type === "day") {
+        moveActivityToDay(activityId, over.id as string);
+      }
+    } else if (activeData?.type === "day" || activeData?.type === "day-tab") {
+      const sourceDayId =
+        activeData.type === "day" ? (active.id as string) : (activeData.dayId as string);
+      if (overData?.type === "day" || overData?.type === "day-tab") {
+        const targetDayId =
+          overData.type === "day" ? (over.id as string) : (overData.dayId as string);
+        reorderDays(sourceDayId, targetDayId);
       }
     }
     setActiveDrag(null);
+    setActiveOverDayId(null);
   };
 
   const handleDragCancel = () => {
@@ -357,7 +360,7 @@ export default function HomePage() {
           customCurrencies={customCurrencies}
           onOpenSettings={() => setSettingsOpen(true)}
         />
-        <DragOverlay dropAnimation={{ duration: 180, easing: "cubic-bezier(0.18, 0.67, 0.6, 1.22)" }}>
+        <DragOverlay adjustScale={false} dropAnimation={{ duration: 180, easing: "cubic-bezier(0.18, 0.67, 0.6, 1.22)" }}>
           {activeDrag?.kind === "activity" ? (
             <div className="w-[316px] max-w-[calc(100vw-2.5rem)] pointer-events-none select-none shadow-2xl">
               <ActivityCard activity={activeDrag.activity} isOverlay />

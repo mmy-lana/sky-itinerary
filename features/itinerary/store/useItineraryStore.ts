@@ -289,10 +289,31 @@ export const useItineraryStore = create<ItineraryStore>()(
         if (!sourceDay || !targetDay) {
           return;
         }
+
         const activity = sourceDay.activities.find((item) => item.id === activityId);
         if (!activity) {
           return;
         }
+
+        // Case A: Dropping within the SAME day
+        if (sourceDay.id === targetDay.id) {
+          if (targetIndex === undefined) {
+            return; // Already in this day at the current position
+          }
+          const currentIndex = sourceDay.activities.findIndex((item) => item.id === activityId);
+          if (currentIndex === -1 || currentIndex === targetIndex) {
+            return;
+          }
+          const reordered = arrayMove(sourceDay.activities, currentIndex, targetIndex);
+          set({
+            days: days.map((day) =>
+              day.id === sourceDay.id ? { ...day, activities: reordered } : day,
+            ),
+          });
+          return;
+        }
+
+        // Case B: Moving to a DIFFERENT day
         const sourceActivities = sourceDay.activities.filter((item) => item.id !== activityId);
         const targetActivitiesWithoutMoved = targetDay.activities.filter(
           (item) => item.id !== activityId,
@@ -309,6 +330,7 @@ export const useItineraryStore = create<ItineraryStore>()(
           activity,
           ...targetActivitiesWithoutMoved.slice(insertIndex),
         ];
+
         set({
           days: days.map((day) => {
             if (day.id === sourceDay.id) {

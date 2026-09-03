@@ -114,7 +114,7 @@ export function DayColumn({
           variant === "timeline" ? "px-1" : "space-y-2 p-3",
           day.activities.length === 0 && "min-h-[140px]",
           isTargeted &&
-            "rounded-b-2xl bg-sky-50/60 ring-2 ring-inset ring-sky-400 transition-all duration-150",
+            "rounded-b-2xl bg-sky-50/50 ring-2 ring-inset ring-sky-400 transition-all duration-150",
         )}
       >
         {variant === "timeline" ? (
