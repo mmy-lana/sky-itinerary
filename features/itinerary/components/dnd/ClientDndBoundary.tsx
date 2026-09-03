@@ -41,6 +41,7 @@ export interface TripBoardSkeletonProps {
   onAddDay: () => void;
   onSyncShare: () => void;
   onOpenSettings: () => void;
+  onEditMetadata: () => void;
 }
 
 // Inert pre-mount drag handles: an empty attributes object spreads to nothing in
@@ -89,6 +90,7 @@ export function TripBoardSkeleton({
   onAddDay,
   onSyncShare,
   onOpenSettings,
+  onEditMetadata,
 }: TripBoardSkeletonProps) {
   const activityCount = days.reduce((total, day) => total + day.activities.length, 0);
   const activeDay = days.find((day) => day.id === activeDayId) ?? days[0];
@@ -105,6 +107,7 @@ export function TripBoardSkeleton({
           onAddDay={onAddDay}
           onSyncShare={onSyncShare}
           onOpenSettings={onOpenSettings}
+          onEditMetadata={onEditMetadata}
         />
         <div
           aria-hidden="true"

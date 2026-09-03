@@ -410,6 +410,15 @@ export const useItineraryStore = create<ItineraryStore>()(
         });
       },
 
+      updateMetadata: (patch) => {
+        const { metadata, days } = get();
+        const nextMetadata = { ...metadata, ...patch };
+        const nextStartDate = patch.startDate ?? metadata.startDate;
+        // If start date changed, resequence all day dates sequentially
+        const nextDays = patch.startDate ? resequenceDays(days, nextStartDate) : days;
+        set({ metadata: nextMetadata, days: nextDays });
+      },
+
       addCustomCurrency: (currency) => {
         const { customCurrencies } = get();
         const normalizedCode = currency.code.trim().toUpperCase();

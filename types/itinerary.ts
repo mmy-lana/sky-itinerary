@@ -61,6 +61,7 @@ export interface ItineraryActions {
   updateActivity(activityId: string, patch: Partial<ActivityDraft>): void;
   deleteActivity(activityId: string): void;
   loadItinerary(data: ItinerarySnapshot): void;
+  updateMetadata(patch: Partial<TripMetadata>): void;
   addCustomCurrency(currency: CurrencyDefinition): void;
   removeCustomCurrency(code: string): void;
   resetToDefault(): void;

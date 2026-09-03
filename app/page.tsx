@@ -42,6 +42,7 @@ import { ActivityCard } from "@/features/itinerary/components/organisms/Activity
 import { ActivityModal } from "@/features/itinerary/components/organisms/ActivityModal";
 import { SyncModal } from "@/features/itinerary/components/organisms/SyncModal";
 import { SettingsModal } from "@/features/itinerary/components/organisms/SettingsModal";
+import { EditTripModal } from "@/features/itinerary/components/organisms/EditTripModal";
 import { MoveToDayDialog } from "@/features/itinerary/components/organisms/MoveToDayDialog";
 import { ConfirmDialog } from "@/components/ui/molecules/ConfirmDialog";
 
@@ -136,6 +137,7 @@ export default function HomePage() {
   const addCustomCurrency = useItineraryStore((state) => state.addCustomCurrency);
   const removeCustomCurrency = useItineraryStore((state) => state.removeCustomCurrency);
   const resetToDefault = useItineraryStore((state) => state.resetToDefault);
+  const updateMetadata = useItineraryStore((state) => state.updateMetadata);
 
   const [activeDrag, setActiveDrag] = useState<ActiveDrag>(null);
   const [activeOverDayId, setActiveOverDayId] = useState<string | null>(null);
@@ -143,6 +145,7 @@ export default function HomePage() {
   const [activityModal, setActivityModal] = useState<ActivityModalState | null>(null);
   const [syncOpen, setSyncOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [tripModalOpen, setTripModalOpen] = useState(false);
   const [moveTarget, setMoveTarget] = useState<ActivityItem | null>(null);
   const [confirmTarget, setConfirmTarget] = useState<ConfirmTarget>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -195,6 +198,7 @@ export default function HomePage() {
   const closeActivityModal = useCallback(() => setActivityModal(null), []);
   const closeSyncModal = useCallback(() => setSyncOpen(false), []);
   const closeSettingsModal = useCallback(() => setSettingsOpen(false), []);
+  const closeTripModal = useCallback(() => setTripModalOpen(false), []);
 
   const handleDragStart = (event: DragStartEvent) => {
     const data = event.active.data.current as
@@ -329,6 +333,7 @@ export default function HomePage() {
             onAddDay={addDay}
             onSyncShare={() => setSyncOpen(true)}
             onOpenSettings={() => setSettingsOpen(true)}
+            onEditMetadata={() => setTripModalOpen(true)}
           />
         }
       >
@@ -359,6 +364,7 @@ export default function HomePage() {
           dayTotalLabels={dayTotalLabels}
           customCurrencies={customCurrencies}
           onOpenSettings={() => setSettingsOpen(true)}
+          onEditMetadata={() => setTripModalOpen(true)}
         />
         <DragOverlay adjustScale={false} dropAnimation={{ duration: 180, easing: "cubic-bezier(0.18, 0.67, 0.6, 1.22)" }}>
           {activeDrag?.kind === "activity" ? (
@@ -410,6 +416,15 @@ export default function HomePage() {
             announce("Trip reset to the sample itinerary.");
           }}
           onClose={closeSettingsModal}
+          onAnnounce={announce}
+        />
+      ) : null}
+
+      {tripModalOpen ? (
+        <EditTripModal
+          metadata={metadata}
+          onSave={updateMetadata}
+          onClose={closeTripModal}
           onAnnounce={announce}
         />
       ) : null}

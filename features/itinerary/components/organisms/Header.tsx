@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, MapPin, Plus, Settings, Share2 } from "lucide-react";
+import { CalendarDays, MapPin, Pencil, Plus, Settings, Share2 } from "lucide-react";
 import { cn, formatDayDate, formatMoney, shiftISODate } from "@/lib/utils";
 import type { CurrencyDefinition, TripMetadata } from "@/types/itinerary";
 import { Button } from "@/components/ui/atoms/Button";
@@ -21,6 +21,7 @@ export interface HeaderProps {
   onAddDay: () => void;
   onSyncShare: () => void;
   onOpenSettings?: () => void;
+  onEditMetadata?: () => void;
   className?: string;
 }
 
@@ -33,30 +34,64 @@ export function Header({
   onAddDay,
   onSyncShare,
   onOpenSettings,
+  onEditMetadata,
   className,
 }: HeaderProps) {
   const lastDate = dayCount > 1 ? shiftISODate(metadata.startDate, dayCount - 1) : null;
   const dateRange = lastDate
     ? `${formatDayDate(metadata.startDate)} – ${formatDayDate(lastDate)}`
     : formatDayDate(metadata.startDate);
+  const isTitleBlank = metadata.title.trim().length === 0;
 
   return (
     <header className={cn("glass-header", className)}>
       <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6">
         <div className="flex items-center gap-3 py-3">
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-semibold text-slate-900 sm:text-xl">
-              {metadata.title}
-            </h1>
-            <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-slate-500 sm:text-sm">
-              <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">{metadata.destination}</span>
-              <span aria-hidden="true" className="text-slate-300">
-                ·
-              </span>
-              <CalendarDays aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-              <span className="shrink-0 tabular-nums">{dateRange}</span>
-            </p>
+            {onEditMetadata ? (
+              <h1 className="text-lg font-semibold text-slate-900 sm:text-xl">
+                <button
+                  type="button"
+                  onClick={onEditMetadata}
+                  aria-label="Edit trip details"
+                  className="group/title -mx-1 inline-flex max-w-full min-w-0 flex-col rounded-lg px-1 py-0.5 text-left transition-colors hover:bg-slate-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50"
+                >
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span className={cn("truncate", isTitleBlank && "text-slate-400")}>
+                      {isTitleBlank ? "Where do you want to go?" : metadata.title}
+                    </span>
+                    <Pencil
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-colors group-hover/title:text-sky-600"
+                    />
+                  </span>
+                  <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs font-normal text-slate-500 sm:text-sm">
+                    <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{metadata.destination}</span>
+                    <span aria-hidden="true" className="text-slate-300">
+                      ·
+                    </span>
+                    <CalendarDays aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                    <span className="shrink-0 tabular-nums">{dateRange}</span>
+                  </span>
+                </button>
+              </h1>
+            ) : (
+              <>
+                <h1 className="truncate text-lg font-semibold text-slate-900 sm:text-xl">
+                  {metadata.title}
+                </h1>
+                <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-slate-500 sm:text-sm">
+                  <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{metadata.destination}</span>
+                  <span aria-hidden="true" className="text-slate-300">
+                    ·
+                  </span>
+                  <CalendarDays aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                  <span className="shrink-0 tabular-nums">{dateRange}</span>
+                </p>
+              </>
+            )}
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <Button
