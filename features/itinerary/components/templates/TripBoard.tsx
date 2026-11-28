@@ -75,17 +75,19 @@ export function TripBoard({
           onEditMetadata={onEditMetadata}
         />
         {isMobile ? (
-          <DayTabs
-            days={days}
-            activeDayId={activeDay?.id ?? ""}
-            dayTotalLabels={dayTotalLabels}
-            onSelectDay={onSelectDay}
-            className="border-b border-slate-200/80 bg-white/75 backdrop-blur-xl lg:hidden"
-          />
+          <nav aria-label="Day navigation" className="lg:hidden">
+            <DayTabs
+              days={days}
+              activeDayId={activeDay?.id ?? ""}
+              dayTotalLabels={dayTotalLabels}
+              onSelectDay={onSelectDay}
+              className="border-b border-ink-200/80 bg-white/75 backdrop-blur-xl"
+            />
+          </nav>
         ) : null}
       </div>
 
-      <main id="main" className="mx-auto w-full max-w-[1440px] px-4 pb-12 pt-4 sm:px-6 lg:pt-6">
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1440px] px-4 pb-12 pt-4 sm:px-6 lg:pt-6">
         {days.length === 0 ? (
           <EmptyState
             icon={CalendarX2}

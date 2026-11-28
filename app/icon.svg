@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sky Itinerary">
+  <rect width="64" height="64" rx="14" fill="#1c1b16" />
+  <path
+    d="M13 47 L27 33 L35 41 L51 25"
+    fill="none"
+    stroke="#4f9c8d"
+    stroke-width="5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="51" cy="25" r="5.5" fill="#d8ebe4" />
+</svg>

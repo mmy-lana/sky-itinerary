@@ -19,32 +19,32 @@ export const CATEGORY_META: Record<ActivityCategory, CategoryMeta> = {
   Flight: {
     label: "Flight",
     icon: Plane,
-    badgeClasses: "bg-sky-50 text-sky-700 border-sky-200",
+    badgeClasses: "bg-jade-50 text-jade-700 border-jade-200",
   },
   Lodging: {
     label: "Lodging",
     icon: BedDouble,
-    badgeClasses: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    badgeClasses: "bg-plum-50 text-plum-700 border-plum-200",
   },
   Food: {
     label: "Food",
     icon: UtensilsCrossed,
-    badgeClasses: "bg-amber-50 text-amber-700 border-amber-200",
+    badgeClasses: "bg-brass-50 text-brass-700 border-brass-200",
   },
   Sightseeing: {
     label: "Sightseeing",
     icon: Landmark,
-    badgeClasses: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    badgeClasses: "bg-pine-50 text-pine-700 border-pine-200",
   },
   Transport: {
     label: "Transport",
     icon: TrainFront,
-    badgeClasses: "bg-violet-50 text-violet-700 border-violet-200",
+    badgeClasses: "bg-steel-50 text-steel-700 border-steel-200",
   },
   Meeting: {
     label: "Meeting",
     icon: Briefcase,
-    badgeClasses: "bg-slate-50 text-slate-700 border-slate-200",
+    badgeClasses: "bg-ink-50 text-ink-700 border-ink-200",
   },
 };
 

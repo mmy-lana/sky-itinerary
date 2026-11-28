@@ -110,8 +110,10 @@ export function ActivityModal({
     }
     if (form.endTime.length === 0) {
       next.endTime = "Pick an end time.";
-    } else if (form.endTime <= form.startTime) {
-      next.endTime = "End time must be after the start time.";
+    } else if (form.endTime === form.startTime) {
+      // An end time earlier than the start time is valid: the activity wraps
+      // past midnight (red-eye flights land "before" they take off).
+      next.endTime = "End time must differ from the start time.";
     }
     if (form.location.trim().length > 200) {
       next.location = "Keep the location under 200 characters.";
@@ -168,12 +170,12 @@ export function ActivityModal({
     <>
       <ModalFrame labelledBy={headingId} onClose={handleRequestClose} panelClassName="max-w-lg">
         <form onSubmit={handleSubmit} noValidate>
-          <div className="flex items-start justify-between gap-3 border-b border-slate-200/80 px-5 pb-3 pt-5 sm:px-6">
+          <div className="flex items-start justify-between gap-3 border-b border-ink-200/80 px-5 pb-3 pt-5 sm:px-6">
             <div className="min-w-0">
-              <h2 id={headingId} className="text-balance text-base font-semibold text-slate-900">
+              <h2 id={headingId} className="text-balance text-base font-semibold text-ink-900">
                 {mode === "add" ? `Add Activity — Day ${dayNumber}` : "Edit Activity"}
               </h2>
-              <p className="mt-0.5 text-xs text-slate-400">
+              <p className="mt-0.5 text-xs text-ink-400">
                 {mode === "add" ? "Build the next block of your day." : "Update the trip details."}
               </p>
             </div>
@@ -395,7 +397,9 @@ export function ActivityModal({
 
           <div
             className={cn(
-              "flex flex-col-reverse gap-2 border-t border-slate-200/80 px-5 py-4 sm:flex-row sm:justify-end sm:px-6",
+              // The panel scrolls its own content, so the primary action has to
+              // stay pinned to the bottom edge instead of scrolling away.
+              "sticky bottom-0 z-10 flex flex-col-reverse gap-2 border-t border-ink-200/80 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-6",
               "pb-[max(1rem,env(safe-area-inset-bottom))]",
             )}
           >

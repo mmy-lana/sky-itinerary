@@ -17,7 +17,7 @@ export function TimeRange({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 text-xs tabular-nums text-slate-400",
+        "inline-flex items-center gap-1.5 text-xs tabular-nums text-ink-400",
         className,
       )}
     >

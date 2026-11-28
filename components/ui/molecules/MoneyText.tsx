@@ -24,13 +24,13 @@ export function MoneyText({
 }: MoneyTextProps) {
   if (amount === undefined) {
     return (
-      <span className={cn("tabular-nums text-slate-400", sizeClasses[size], className)}>
+      <span className={cn("tabular-nums text-ink-400", sizeClasses[size], className)}>
         —
       </span>
     );
   }
   return (
-    <span className={cn("tabular-nums text-slate-900", sizeClasses[size], className)}>
+    <span className={cn("tabular-nums text-ink-900", sizeClasses[size], className)}>
       {formatMoney(amount, currency, customCurrencies)}
     </span>
   );

@@ -38,12 +38,12 @@ export function Field({ id, label, hint, error, children, className }: FieldProp
         describedBy: describedBy || undefined,
       })}
       {hint && !hasError ? (
-        <p id={hintId} className="text-xs text-slate-400">
+        <p id={hintId} className="text-xs text-ink-400">
           {hint}
         </p>
       ) : null}
       {hasError ? (
-        <p id={errorId} className="text-xs text-red-600" role="alert">
+        <p id={errorId} className="text-xs text-brick-600" role="alert">
           {error}
         </p>
       ) : null}

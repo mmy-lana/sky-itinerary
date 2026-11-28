@@ -120,15 +120,15 @@ export function SettingsModal({
   return (
     <>
       <ModalFrame labelledBy={HEADING_ID} onClose={onClose} panelClassName="max-w-md">
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200/80 px-5 pb-3 pt-5 sm:px-6">
+        <div className="flex items-start justify-between gap-3 border-b border-ink-200/80 px-5 pb-3 pt-5 sm:px-6">
           <div className="min-w-0">
             <h2
               id={HEADING_ID}
-              className="text-balance text-base font-semibold text-slate-900"
+              className="text-balance text-base font-semibold text-ink-900"
             >
               Settings
             </h2>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-ink-400">
               Manage currencies and trip data.
             </p>
           </div>
@@ -137,9 +137,9 @@ export function SettingsModal({
 
         <div className="space-y-6 px-5 py-4 sm:px-6">
           <section className="space-y-3">
-            <h3 className="text-sm font-semibold text-slate-900">Custom Currencies</h3>
+            <h3 className="text-sm font-semibold text-ink-900">Custom Currencies</h3>
             {customCurrencies.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-3 py-4 text-center text-sm text-slate-500">
+              <p className="rounded-xl border border-dashed border-ink-200 bg-ink-50/60 px-3 py-4 text-center text-sm text-ink-500">
                 No custom currencies yet.
               </p>
             ) : (
@@ -147,13 +147,13 @@ export function SettingsModal({
                 {customCurrencies.map((currency) => (
                   <li
                     key={currency.code}
-                    className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2"
+                    className="flex items-center gap-2 rounded-xl border border-ink-200/80 bg-white px-3 py-2"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold text-ink-900">
                         {currency.code}
                       </p>
-                      <p className="truncate text-xs text-slate-500">
+                      <p className="truncate text-xs text-ink-500">
                         {currency.label}
                         {currency.symbol ? (
                           <span> · Symbol: {currency.symbol}</span>
@@ -175,9 +175,9 @@ export function SettingsModal({
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="space-y-3 rounded-xl border border-slate-200/80 bg-slate-50/50 p-3"
+              className="space-y-3 rounded-xl border border-ink-200/80 bg-ink-50/50 p-3"
             >
-              <p className="text-xs font-medium text-slate-600">Add Custom Currency</p>
+              <p className="text-xs font-medium text-ink-600">Add Custom Currency</p>
               <Field
                 id="settings-currency-code"
                 label="Code"
@@ -252,11 +252,11 @@ export function SettingsModal({
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-sm font-semibold text-slate-900">
-              Reset to Default Data
+            <h3 className="text-sm font-semibold text-ink-900">
+              Restore the sample trip
             </h3>
-            <p className="text-xs text-slate-500">
-              Restores the sample Tokyo Luxury Tour and clears custom currencies.
+            <p className="text-xs text-ink-500">
+              Restores the sample “Tokyo in Three Days” trip and clears custom currencies. Everything in the sample is invented: fictional hotels and restaurants, illustrative prices.
             </p>
             <Button
               variant="destructive"
@@ -264,7 +264,7 @@ export function SettingsModal({
               onClick={() => setShowResetConfirm(true)}
               className="w-full"
             >
-              Reset to Default Data
+              Restore sample trip
             </Button>
           </section>
         </div>

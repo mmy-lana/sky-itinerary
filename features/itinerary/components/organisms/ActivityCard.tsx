@@ -39,11 +39,11 @@ export function ActivityCard({
   return (
     <article
       className={cn(
-        "group flex min-w-0 items-stretch gap-2 rounded-xl border border-slate-200/80 bg-white p-3 shadow-sm transition-shadow",
+        "group flex min-w-0 items-stretch gap-2 rounded-xl border border-ink-200/80 bg-white p-3 shadow-sm transition-shadow",
         isDragging &&
-          "shadow-lg ring-2 ring-sky-400/50 motion-reduce:transition-none",
+          "shadow-lg ring-2 ring-jade-400/50 motion-reduce:transition-none",
         isOverlay &&
-          "cursor-grabbing ring-2 ring-sky-500 shadow-xl opacity-95",
+          "cursor-grabbing ring-2 ring-jade-500 shadow-xl opacity-95",
       )}
     >
       {dragHandleProps ? (
@@ -53,9 +53,9 @@ export function ActivityCard({
           {...(dragHandleProps.listeners ?? {})}
           aria-label={`Reorder ${activity.title}`}
           className={cn(
-            "hidden lg:flex h-9 w-7 shrink-0 cursor-grab items-center justify-center self-stretch rounded-lg text-slate-400",
-            "transition-colors hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50",
+            "hidden lg:flex h-9 w-7 shrink-0 cursor-grab items-center justify-center self-stretch rounded-lg text-ink-400",
+            "transition-colors hover:bg-ink-100 hover:text-ink-600 active:cursor-grabbing",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jade-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-50",
           )}
         >
           <GripVertical aria-hidden="true" className="h-5 w-5" />
@@ -66,15 +66,15 @@ export function ActivityCard({
           <CategoryBadge category={activity.category} />
           <TimeRange startTime={activity.startTime} endTime={activity.endTime} showDuration />
         </div>
-        <h3 className="mt-1.5 truncate text-sm font-semibold text-slate-900">{activity.title}</h3>
+        <h3 className="mt-1.5 truncate text-sm font-semibold text-ink-900">{activity.title}</h3>
         {activity.location ? (
-          <p className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-slate-500">
+          <p className="mt-0.5 flex min-w-0 items-center gap-1 text-xs text-ink-500">
             <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{activity.location}</span>
           </p>
         ) : null}
         {activity.notes ? (
-          <p className="mt-0.5 line-clamp-1 text-xs text-slate-400">{activity.notes}</p>
+          <p className="mt-0.5 line-clamp-1 text-xs text-ink-400">{activity.notes}</p>
         ) : null}
       </div>
       <div className="flex shrink-0 flex-col items-end justify-start gap-2">

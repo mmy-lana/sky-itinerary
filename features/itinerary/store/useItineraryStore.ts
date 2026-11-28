@@ -26,25 +26,34 @@ interface SeedActivity {
   currency: string;
 }
 
+/**
+ * Sample itinerary. Every venue, carrier, and price below is invented: the
+ * hotels, restaurants, and the helicopter operator are fictional on purpose so
+ * the demo never puts words or prices in a real business's mouth. Only the
+ * geography (districts, airport codes) is real. The board shows a "Sample data"
+ * badge and Settings can restore this seed, so the fiction stays labelled.
+ */
+const SAMPLE_TITLE = "Tokyo in Three Days";
+
 const SEED_ACTIVITIES: Record<string, SeedActivity[]> = {
   day1: [
     {
-      title: "Concierge briefing at The Peninsula",
+      title: "Concierge briefing at the Kiriya Hotel",
       category: "Meeting",
       startTime: "09:00",
       endTime: "09:30",
-      location: "The Peninsula Tokyo, Marunouchi",
+      location: "Kiriya Hotel, Otemachi",
       notes: "Private welcome desk; keys and dinner reservations handed over.",
       cost: 12000,
       currency: "JPY",
     },
     {
-      title: "JAL First Class, JFK to NRT",
+      title: "Long-haul arrival from JFK, seat 2A",
       category: "Flight",
       startTime: "10:55",
       endTime: "14:45",
-      location: "JFK Terminal 8",
-      notes: "Seat 2A; first-class lounge access included.",
+      location: "JFK Terminal 1 to Haneda Terminal 3",
+      notes: "Arrival card filled in at the gate; checked bag tagged priority.",
       cost: 780000,
       currency: "JPY",
     },
@@ -53,35 +62,35 @@ const SEED_ACTIVITIES: Record<string, SeedActivity[]> = {
       category: "Transport",
       startTime: "15:15",
       endTime: "16:30",
-      location: "Narita Airport to Otemachi",
+      location: "Haneda Airport to Otemachi",
       notes: "Driver holds a name board at arrivals.",
       cost: 32000,
       currency: "JPY",
     },
     {
-      title: "Check-in, Aman Tokyo (Palace View suite)",
+      title: "Check-in at the Kiriya Hotel, skyline suite",
       category: "Lodging",
       startTime: "16:30",
       endTime: "17:00",
-      location: "Aman Tokyo, Otemachi",
+      location: "Kiriya Hotel, Otemachi",
       notes: "Early check-in confirmed; breakfast included.",
       cost: 210000,
       currency: "JPY",
     },
     {
-      title: "Kaiseki dinner at Kanda",
+      title: "Kaiseki dinner at Aoyama Hoshi",
       category: "Food",
       startTime: "19:00",
       endTime: "21:30",
-      location: "Kanda, Ginza",
-      notes: "Reservation held in the name of the concierge.",
+      location: "Aoyama Hoshi, Minami-Aoyama",
+      notes: "Counter seating held in the concierge's name.",
       cost: 48000,
       currency: "JPY",
     },
   ],
   day2: [
     {
-      title: "Tsukiji outer market breakfast tour",
+      title: "Outer-market breakfast walk",
       category: "Food",
       startTime: "08:00",
       endTime: "09:30",
@@ -91,7 +100,7 @@ const SEED_ACTIVITIES: Record<string, SeedActivity[]> = {
       currency: "JPY",
     },
     {
-      title: "Meiji Shrine and Yoyogi morning walk",
+      title: "Shrine forest walk in Shibuya",
       category: "Sightseeing",
       startTime: "10:00",
       endTime: "11:30",
@@ -100,21 +109,21 @@ const SEED_ACTIVITIES: Record<string, SeedActivity[]> = {
       currency: "JPY",
     },
     {
-      title: "Omakase lunch at Sushi Saito",
+      title: "Omakase lunch at Kaze Sushi",
       category: "Food",
       startTime: "12:00",
       endTime: "13:30",
-      location: "Ark Hills, Roppongi",
+      location: "Kaze Sushi, Roppongi",
       notes: "Ten seats only; no photography at the counter.",
       cost: 55000,
       currency: "JPY",
     },
     {
-      title: "Shibuya Sky at sunset",
+      title: "Rooftop deck at sunset",
       category: "Sightseeing",
       startTime: "17:00",
       endTime: "18:30",
-      location: "Shibuya Sky",
+      location: "Shibuya rooftop deck",
       notes: "Advance timed ticket for the sunset window.",
       cost: 2500,
       currency: "JPY",
@@ -122,27 +131,27 @@ const SEED_ACTIVITIES: Record<string, SeedActivity[]> = {
   ],
   day3: [
     {
-      title: "Helicopter cruise over Tokyo Bay",
+      title: "Helicopter cruise over the bay",
       category: "Sightseeing",
       startTime: "10:00",
       endTime: "10:45",
       location: "Tokyo Heliport",
-      notes: "30-minute cruise; weather permitting.",
+      notes: "Forty-five minute cruise; weather permitting.",
       cost: 420,
       currency: "USD",
     },
     {
-      title: "Farewell dinner at Ryugin",
+      title: "Farewell dinner at Tsuruoka",
       category: "Food",
       startTime: "19:00",
       endTime: "22:00",
-      location: "Roppongi",
+      location: "Tsuruoka, Roppongi",
       notes: "Tasting menu; notify dietary requirements in advance.",
       cost: 60000,
       currency: "JPY",
     },
     {
-      title: "Limousine transfer to Haneda",
+      title: "Late transfer to Haneda",
       category: "Transport",
       startTime: "22:30",
       endTime: "23:15",
@@ -160,7 +169,7 @@ function createSeedItinerary(): ItinerarySnapshot {
 
   return {
     metadata: {
-      title: "Tokyo Luxury Tour",
+      title: SAMPLE_TITLE,
       destination: "Tokyo, Japan",
       startDate: SEED_START_DATE,
     },

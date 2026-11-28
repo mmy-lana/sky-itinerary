@@ -43,27 +43,27 @@ export function SortableDayTab({
       className={cn(
         "flex h-11 shrink-0 cursor-grab items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium tabular-nums",
         "transition-colors active:cursor-grabbing",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jade-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-50",
         active
-          ? "border-sky-600 bg-sky-600 text-white shadow-sm"
-          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
-        isDragging && "opacity-70 shadow-lg ring-2 ring-sky-400/50",
-        isOver && "ring-2 ring-sky-400/70",
+          ? "border-jade-600 bg-jade-600 text-white shadow-sm"
+          : "border-ink-200 bg-white text-ink-600 hover:bg-ink-50",
+        isDragging && "opacity-70 shadow-lg ring-2 ring-jade-400/50",
+        isOver && "ring-2 ring-jade-400/70",
       )}
     >
       <span className="font-semibold">Day {day.dayNumber}</span>
-      <span aria-hidden="true" className={active ? "text-sky-200" : "text-slate-300"}>
+      <span aria-hidden="true" className={active ? "text-jade-100" : "text-ink-400"}>
         ·
       </span>
-      <span className={active ? "text-sky-100" : "text-slate-400"}>
+      <span className={active ? "text-jade-100" : "text-ink-400"}>
         {formatDayDate(day.date)}
       </span>
       {totalLabel ? (
         <>
-          <span aria-hidden="true" className={active ? "text-sky-200" : "text-slate-300"}>
+          <span aria-hidden="true" className={active ? "text-jade-100" : "text-ink-400"}>
             ·
           </span>
-          <span className={active ? "text-white" : "text-slate-900"}>{totalLabel}</span>
+          <span className={active ? "text-white" : "text-ink-900"}>{totalLabel}</span>
         </>
       ) : null}
     </button>

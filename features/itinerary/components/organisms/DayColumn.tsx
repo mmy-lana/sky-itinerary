@@ -59,14 +59,14 @@ export function DayColumn({
       className={cn(
         "scroll-mt-32",
         variant === "column" &&
-          "flex h-full min-h-0 flex-col rounded-2xl border border-slate-200/80 bg-white shadow-sm",
-        isDragging && variant === "column" && "shadow-lg ring-2 ring-sky-400/50",
+          "flex h-full min-h-0 flex-col rounded-2xl border border-ink-200/80 bg-white shadow-sm",
+        isDragging && variant === "column" && "shadow-lg ring-2 ring-jade-400/50",
       )}
     >
       <header
         className={cn(
           variant === "column"
-            ? "flex items-center gap-2 border-b border-slate-200/80 px-3 py-3"
+            ? "flex items-center gap-2 border-b border-ink-200/80 px-3 py-3"
             : "flex items-center gap-2 px-2 pb-3",
         )}
       >
@@ -77,9 +77,9 @@ export function DayColumn({
             {...(dragHandleProps.listeners ?? {})}
             aria-label={`Reorder Day ${day.dayNumber}`}
             className={cn(
-              "flex h-11 w-9 shrink-0 cursor-grab items-center justify-center self-stretch rounded-lg text-slate-400",
-              "transition-colors hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50",
+              "flex h-11 w-9 shrink-0 cursor-grab items-center justify-center self-stretch rounded-lg text-ink-400",
+              "transition-colors hover:bg-ink-100 hover:text-ink-600 active:cursor-grabbing",
+              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jade-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-50",
               "lg:h-9 lg:w-7",
             )}
           >
@@ -87,14 +87,14 @@ export function DayColumn({
           </button>
         ) : null}
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-semibold text-slate-900">Day {day.dayNumber}</h2>
-          <p className="flex items-center gap-1 text-xs text-slate-400">
+          <h2 className="truncate text-sm font-semibold text-ink-900">Day {day.dayNumber}</h2>
+          <p className="flex items-center gap-1 text-xs text-ink-400">
             <CalendarDays aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
             <span className="truncate">{formatDayDate(day.date)}</span>
           </p>
         </div>
         {dayTotalLabel ? (
-          <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-900">
+          <span className="shrink-0 text-sm font-semibold tabular-nums text-ink-900">
             {dayTotalLabel}
           </span>
         ) : null}
@@ -114,7 +114,7 @@ export function DayColumn({
           variant === "timeline" ? "px-1" : "space-y-2 p-3",
           day.activities.length === 0 && "min-h-[140px]",
           isTargeted &&
-            "rounded-b-2xl bg-sky-50/50 ring-2 ring-inset ring-sky-400 transition-all duration-150",
+            "rounded-b-2xl bg-jade-50/50 ring-2 ring-inset ring-jade-400 transition-all duration-150",
         )}
       >
         {variant === "timeline" ? (
@@ -122,7 +122,7 @@ export function DayColumn({
             {day.activities.length > 0 ? (
               <div
                 aria-hidden="true"
-                className="absolute bottom-3 left-[15px] top-[23px] w-0.5 rounded-full bg-sky-100"
+                className="absolute bottom-3 left-[15px] top-[23px] w-0.5 rounded-full bg-jade-100"
               />
             ) : null}
             <div className="relative space-y-3">
@@ -135,7 +135,7 @@ export function DayColumn({
                   <div key={activity.id} className="relative pl-7">
                     <span
                       aria-hidden="true"
-                      className="absolute left-[11px] top-[18px] h-2.5 w-2.5 rounded-full border-2 border-sky-200 bg-white"
+                      className="absolute left-[11px] top-[18px] h-2.5 w-2.5 rounded-full border-2 border-jade-200 bg-white"
                     />
                     <SortableActivity
                       activity={activity}

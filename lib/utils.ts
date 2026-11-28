@@ -1,6 +1,5 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import { differenceInMinutes, format, parse } from "date-fns";
 import type { Ref, RefCallback } from "react";
 import type { CurrencyDefinition } from "@/types/itinerary";
 
@@ -52,8 +51,13 @@ export function formatMoney(
 }
 
 export function formatTimeLabel(time: string): string {
-  const parsed = parse(time, "HH:mm", new Date());
-  return format(parsed, "h:mm a");
+  // Pure wall-clock conversion: building a Date and formatting it is not safe
+  // for every HH:mm value (times skipped by a DST spring-forward shift render
+  // as a different clock time), and the label must match the typed input.
+  const [hour, minute] = time.split(":").map(Number);
+  const period = hour < 12 ? "AM" : "PM";
+  const hour12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${hour12}:${String(minute).padStart(2, "0")} ${period}`;
 }
 
 export function formatDayDate(isoDate: string): string {
@@ -66,9 +70,16 @@ export function formatDayDate(isoDate: string): string {
 }
 
 export function formatDurationLabel(start: string, end: string): string {
-  const startDate = parse(start, "HH:mm", new Date());
-  const endDate = parse(end, "HH:mm", new Date());
-  const totalMinutes = differenceInMinutes(endDate, startDate);
+  // Wall-clock minute arithmetic (no Date involved): durations must not depend
+  // on the host timezone or on DST shifts of the reference day.
+  const [startHour, startMinute] = start.split(":").map(Number);
+  const [endHour, endMinute] = end.split(":").map(Number);
+  let totalMinutes = endHour * 60 + endMinute - (startHour * 60 + startMinute);
+  if (totalMinutes < 0) {
+    // An end time before the start time is an overnight range (a red-eye that
+    // lands "before" it takes off in wall-clock time): it wraps past midnight.
+    totalMinutes += 24 * 60;
+  }
   if (totalMinutes < 60) {
     return `${totalMinutes}m`;
   }

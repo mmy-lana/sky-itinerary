@@ -53,8 +53,8 @@ export function SyncModal({ shareUrl, onClose, onAnnounce }: SyncModalProps) {
 
   const qrFallback = (
     <div className="flex min-h-[184px] w-full flex-col items-center justify-center gap-2 text-center">
-      <QrCode aria-hidden="true" className="h-5 w-5 shrink-0 text-slate-400" />
-      <p className="text-pretty text-xs text-slate-500">
+      <QrCode aria-hidden="true" className="h-5 w-5 shrink-0 text-ink-400" />
+      <p className="text-pretty text-xs text-ink-500">
         QR code unavailable for large itineraries — use Copy Sync Link below.
       </p>
     </div>
@@ -87,10 +87,10 @@ export function SyncModal({ shareUrl, onClose, onAnnounce }: SyncModalProps) {
       <div className="p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 id="sync-modal-heading" className="text-balance text-base font-semibold text-slate-900">
+            <h2 id="sync-modal-heading" className="text-balance text-base font-semibold text-ink-900">
               Sync &amp; Share
             </h2>
-            <p className="mt-1 text-pretty text-sm text-slate-600">
+            <p className="mt-1 text-pretty text-sm text-ink-600">
               Move this trip to another device in two steps.
             </p>
           </div>
@@ -98,7 +98,7 @@ export function SyncModal({ shareUrl, onClose, onAnnounce }: SyncModalProps) {
         </div>
 
         <figure className="mt-5 flex flex-col items-center">
-          <div className="w-full max-w-[180px] rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm sm:max-w-[208px]">
+          <div className="w-full max-w-[180px] rounded-2xl border border-ink-200/80 bg-white p-3 shadow-sm sm:max-w-[208px]">
             {showQr ? (
               <QrErrorBoundary key={shareUrl} fallback={qrFallback}>
                 <QRCodeSVG
@@ -131,11 +131,11 @@ export function SyncModal({ shareUrl, onClose, onAnnounce }: SyncModalProps) {
             onFocus={(event) => event.currentTarget.select()}
             spellCheck={false}
             autoComplete="off"
-            className="h-11 w-full min-w-0 truncate rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-xs text-slate-600 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50"
+            className="h-11 w-full min-w-0 truncate rounded-xl border border-ink-200 bg-ink-50 px-3.5 text-xs text-ink-600 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jade-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-50"
           />
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button
-              className="flex-1"
+              className="sm:flex-1"
               leadingIcon={copied ? Check : Copy}
               onClick={handleCopy}
             >
@@ -144,7 +144,7 @@ export function SyncModal({ shareUrl, onClose, onAnnounce }: SyncModalProps) {
             {canShare ? (
               <Button
                 variant="secondary"
-                className="flex-1"
+                className="sm:flex-1"
                 leadingIcon={Share2}
                 onClick={handleShare}
               >
@@ -153,7 +153,7 @@ export function SyncModal({ shareUrl, onClose, onAnnounce }: SyncModalProps) {
             ) : null}
           </div>
           {copyFailed ? (
-            <p role="alert" className="text-xs text-red-600">
+            <p role="alert" className="text-xs text-brick-600">
               Copy failed — select the link text and copy manually
             </p>
           ) : null}
@@ -161,23 +161,23 @@ export function SyncModal({ shareUrl, onClose, onAnnounce }: SyncModalProps) {
 
         <ol className="mt-6 space-y-3">
           <li className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-jade-100 text-jade-700">
               <Smartphone aria-hidden="true" className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-slate-900">On your phone</p>
-              <p className="text-pretty text-xs text-slate-500">
+              <p className="text-sm font-medium text-ink-900">On your phone</p>
+              <p className="text-pretty text-xs text-ink-500">
                 Scan the QR code, or open the copied link in the mobile browser.
               </p>
             </div>
           </li>
           <li className="flex items-start gap-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sky-700">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-jade-100 text-jade-700">
               <Monitor aria-hidden="true" className="h-4 w-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-medium text-slate-900">On this device</p>
-              <p className="text-pretty text-xs text-slate-500">
+              <p className="text-sm font-medium text-ink-900">On this device</p>
+              <p className="text-pretty text-xs text-ink-500">
                 The trip loads instantly and the address bar clears itself.
               </p>
             </div>
@@ -186,7 +186,7 @@ export function SyncModal({ shareUrl, onClose, onAnnounce }: SyncModalProps) {
 
         <p
           className={cn(
-            "mt-6 flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-xs text-slate-500",
+            "mt-6 flex items-start gap-2 rounded-xl bg-ink-50 px-3 py-2.5 text-xs text-ink-500",
           )}
         >
           <Link2 aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />

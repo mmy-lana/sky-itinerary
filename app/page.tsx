@@ -372,11 +372,11 @@ export default function HomePage() {
               <ActivityCard activity={activeDrag.activity} isOverlay />
             </div>
           ) : activeDrag?.kind === "day" ? (
-            <div className="w-[340px] pointer-events-none select-none rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-2xl ring-2 ring-sky-500/80">
-              <p className="text-sm font-semibold text-slate-900">
+            <div className="w-[340px] pointer-events-none select-none rounded-2xl border border-ink-200/80 bg-white px-4 py-3 shadow-2xl ring-2 ring-jade-500/80">
+              <p className="text-sm font-semibold text-ink-900">
                 Day {activeDrag.day.dayNumber}
               </p>
-              <p className="mt-0.5 text-xs text-slate-400">
+              <p className="mt-0.5 text-xs text-ink-400">
                 {formatDayDate(activeDrag.day.date)} · {activeDrag.day.activities.length} activities
               </p>
             </div>
@@ -485,7 +485,7 @@ export default function HomePage() {
         <p
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl bg-slate-900/90 px-4 py-2.5 text-center text-xs font-medium text-white shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none"
+          className="fixed bottom-4 left-1/2 z-50 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl bg-ink-900/90 px-4 py-2.5 text-center text-xs font-medium text-white shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-200 motion-reduce:animate-none"
         >
           {notice ?? hashNotice}
         </p>

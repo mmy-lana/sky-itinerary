@@ -8,11 +8,11 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive";
 export type ButtonSize = "sm" | "md" | "lg";
 
 export const buttonVariantClasses: Record<ButtonVariant, string> = {
-  primary: "bg-sky-600 text-white hover:bg-sky-700 active:bg-sky-800",
-  secondary: "bg-sky-100 text-sky-700 hover:bg-sky-200 active:bg-sky-300",
-  ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200",
+  primary: "bg-jade-600 text-white hover:bg-jade-700 active:bg-jade-800",
+  secondary: "bg-jade-100 text-jade-700 hover:bg-jade-200 active:bg-jade-300",
+  ghost: "text-ink-600 hover:bg-ink-100 hover:text-ink-900 active:bg-ink-200",
   destructive:
-    "border border-red-200 text-red-600 hover:bg-red-50 active:bg-red-100",
+    "border border-brick-200 text-brick-600 hover:bg-brick-50 active:bg-brick-100",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -56,8 +56,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={isDisabled}
       aria-busy={isLoading || undefined}
       className={cn(
-        "inline-flex min-w-0 items-center justify-center gap-2 rounded-xl font-medium text-slate-900",
-        "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50",
+        "inline-flex min-w-0 items-center justify-center gap-2 rounded-xl font-medium text-ink-900",
+        "transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jade-600/70 focus-visible:ring-offset-2 focus-visible:ring-offset-ink-50",
         "disabled:pointer-events-none disabled:opacity-60",
         buttonVariantClasses[variant],
         sizeClasses[size],

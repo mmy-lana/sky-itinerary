@@ -96,12 +96,12 @@ export function EditTripModal({ metadata, onSave, onClose, onAnnounce }: EditTri
   return (
     <ModalFrame labelledBy={HEADING_ID} onClose={onClose} panelClassName="max-w-md">
       <form onSubmit={handleSubmit} noValidate>
-        <div className="flex items-start justify-between gap-3 border-b border-slate-200/80 px-5 pb-3 pt-5 sm:px-6">
+        <div className="flex items-start justify-between gap-3 border-b border-ink-200/80 px-5 pb-3 pt-5 sm:px-6">
           <div className="min-w-0">
-            <h2 id={HEADING_ID} className="text-balance text-base font-semibold text-slate-900">
+            <h2 id={HEADING_ID} className="text-balance text-base font-semibold text-ink-900">
               Edit Trip Details
             </h2>
-            <p className="mt-0.5 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-ink-400">
               Update the name, destination, or start date.
             </p>
           </div>
@@ -173,7 +173,7 @@ export function EditTripModal({ metadata, onSave, onClose, onAnnounce }: EditTri
           </Field>
         </div>
 
-        <div className="flex flex-col-reverse gap-2 border-t border-slate-200/80 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-6">
+        <div className="flex flex-col-reverse gap-2 border-t border-ink-200/80 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-6">
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>

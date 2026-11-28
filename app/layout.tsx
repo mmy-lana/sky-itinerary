@@ -14,11 +14,27 @@ export const metadata: Metadata = {
     template: "%s — Sky Itinerary",
   },
   description:
-    "A client-side interactive travel planner and booking agency dashboard. Build multi-day itineraries, reorder with drag-and-drop, and sync between devices with a shareable link.",
+    "A client-side itinerary planner: build multi-day trips, reorder activities with drag and drop, and share the plan as a link. Sample data only, no backend.",
+  applicationName: "Sky Itinerary",
+  // Share links are the product's distribution channel, so the preview card
+  // carries the same promise the page does — including the sample-data caveat.
+  openGraph: {
+    type: "website",
+    title: "Sky Itinerary",
+    description:
+      "Plan a multi-day trip in the browser: drag activities between days, see per-day totals, share the plan as a link. Sample data only.",
+    siteName: "Sky Itinerary",
+  },
+  twitter: {
+    card: "summary",
+    title: "Sky Itinerary",
+    description:
+      "Plan a multi-day trip in the browser: drag activities between days, see per-day totals, share the plan as a link. Sample data only.",
+  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F8FAFC",
+  themeColor: "#f4f2ec",
 };
 
 export default function RootLayout({
@@ -28,17 +44,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={inter.variable}>
-      <body className="min-h-dvh overflow-x-clip bg-slate-50 font-sans text-slate-600 antialiased">
+      <body className="timetable-canvas min-h-dvh overflow-x-clip bg-ink-100 font-sans text-ink-600 antialiased">
         <a href="#main" className="skip-link">
-          Skip to Main Content
+          Skip to main content
         </a>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-        >
-          <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-sky-100/60 blur-3xl" />
-          <div className="absolute -right-32 top-1/3 h-[28rem] w-[28rem] rounded-full bg-indigo-100/40 blur-3xl" />
-        </div>
         {children}
       </body>
     </html>

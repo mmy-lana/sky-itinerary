@@ -1,2 +1,9 @@
 allowBuilds:
+  esbuild: true
   unrs-resolver: true
+
+# Next bundles postcss, which pins source-map-js 1.2.1 — the version covered by
+# GHSA-68fv-2mgg-jv7q. pnpm@11 reads dependency policy from this file, not from
+# package.json#pnpm.
+overrides:
+  source-map-js: 1.2.4

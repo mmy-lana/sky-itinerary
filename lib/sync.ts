@@ -38,8 +38,8 @@ const activitySchema = z
     cost: z.number().min(0).finite().optional(),
     currency: currencySchema,
   })
-  .refine((activity) => activity.endTime > activity.startTime, {
-    message: "endTime must be later than startTime",
+  .refine((activity) => activity.endTime !== activity.startTime, {
+    message: "endTime must differ from startTime (an earlier endTime wraps past midnight)",
     path: ["endTime"],
   });
 
@@ -95,6 +95,9 @@ function compactCurrency(currency: CurrencyDefinition): CurrencyDefinition {
   };
   if (currency.symbol !== undefined && currency.symbol.length > 0) {
     compacted.symbol = currency.symbol;
+  }
+  if (currency.isCustom !== undefined) {
+    compacted.isCustom = currency.isCustom;
   }
   return compacted;
 }

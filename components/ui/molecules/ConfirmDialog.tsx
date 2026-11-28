@@ -32,14 +32,14 @@ export function ConfirmDialog({
     <ModalFrame labelledBy={headingId} onClose={onCancel} panelClassName="max-w-md">
       <div className="p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brick-50 text-brick-600">
             <AlertTriangle aria-hidden="true" className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <h2 id={headingId} className="text-balance text-base font-semibold text-slate-900">
+            <h2 id={headingId} className="text-balance text-base font-semibold text-ink-900">
               {title}
             </h2>
-            <p className="mt-1 text-pretty text-sm text-slate-600">{message}</p>
+            <p className="mt-1 text-pretty text-sm text-ink-600">{message}</p>
           </div>
         </div>
         <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

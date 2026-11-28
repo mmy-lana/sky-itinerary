@@ -60,7 +60,7 @@ function mockHandleButton(label: string) {
       type="button"
       aria-label={label}
       className={cn(
-        "hidden lg:flex h-9 w-7 shrink-0 cursor-grab items-center justify-center self-stretch rounded-lg text-slate-400",
+        "hidden lg:flex h-9 w-7 shrink-0 cursor-grab items-center justify-center self-stretch rounded-lg text-ink-400",
       )}
     >
       <GripVertical aria-hidden="true" className="h-5 w-5" />
@@ -72,7 +72,7 @@ function mockRemoveSpacer() {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-red-200 text-red-600 lg:h-8 lg:w-8"
+      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brick-200 text-brick-600 lg:h-8 lg:w-8"
     >
       <Trash2 aria-hidden="true" className="h-5 w-5" />
     </span>
@@ -110,7 +110,7 @@ export function TripBoardSkeleton({
         />
         <div
           aria-hidden="true"
-          className="scrollbar-hidden -mx-1 flex gap-2 overflow-x-auto border-b border-slate-200/80 bg-white/75 px-1 pb-2 pt-1 backdrop-blur-xl lg:hidden"
+          className="scrollbar-hidden -mx-1 flex gap-2 overflow-x-auto border-b border-ink-200/80 bg-white/75 px-1 pb-2 pt-1 backdrop-blur-xl lg:hidden"
         >
           {days.map((day) => {
             const active = day.id === activeDay?.id;
@@ -121,19 +121,19 @@ export function TripBoardSkeleton({
                 className={cn(
                   "flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium tabular-nums",
                   active
-                    ? "border-sky-600 bg-sky-600 text-white shadow-sm"
-                    : "border-slate-200 bg-white text-slate-600",
+                    ? "border-jade-600 bg-jade-600 text-white shadow-sm"
+                    : "border-ink-200 bg-white text-ink-600",
                 )}
               >
                 <span className="font-semibold">Day {day.dayNumber}</span>
-                <span className={active ? "text-sky-200" : "text-slate-300"}>·</span>
-                <span className={active ? "text-sky-100" : "text-slate-400"}>
+                <span aria-hidden="true" className={active ? "text-jade-100" : "text-ink-400"}>·</span>
+                <span className={active ? "text-jade-100" : "text-ink-400"}>
                   {formatDayDate(day.date)}
                 </span>
                 {dayTotalLabels[day.id] ? (
                   <>
-                    <span className={active ? "text-sky-200" : "text-slate-300"}>·</span>
-                    <span className={active ? "text-white" : "text-slate-900"}>
+                    <span aria-hidden="true" className={active ? "text-jade-100" : "text-ink-400"}>·</span>
+                    <span className={active ? "text-white" : "text-ink-900"}>
                       {dayTotalLabels[day.id]}
                     </span>
                   </>
@@ -146,6 +146,7 @@ export function TripBoardSkeleton({
 
       <main
         id="main"
+        tabIndex={-1}
         aria-busy="true"
         className="mx-auto w-full max-w-[1440px] px-4 pb-12 pt-4 sm:px-6 lg:pt-6"
       >
@@ -164,21 +165,21 @@ export function TripBoardSkeleton({
                   <section
                     key={day.id}
                     aria-label={`Day ${day.dayNumber}`}
-                    className="flex h-full min-h-0 w-[340px] shrink-0 scroll-mt-32 flex-col rounded-2xl border border-slate-200/80 bg-white shadow-sm"
+                    className="flex h-full min-h-0 w-[340px] shrink-0 scroll-mt-32 flex-col rounded-2xl border border-ink-200/80 bg-white shadow-sm"
                   >
-                    <header className="flex items-center gap-2 border-b border-slate-200/80 px-3 py-3">
+                    <header className="flex items-center gap-2 border-b border-ink-200/80 px-3 py-3">
                       {mockHandleButton(`Reorder Day ${day.dayNumber}`)}
                       <div className="min-w-0 flex-1">
-                        <h2 className="truncate text-sm font-semibold text-slate-900">
+                        <h2 className="truncate text-sm font-semibold text-ink-900">
                           Day {day.dayNumber}
                         </h2>
-                        <p className="flex items-center gap-1 text-xs text-slate-400">
+                        <p className="flex items-center gap-1 text-xs text-ink-400">
                           <CalendarDays aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                           <span className="truncate">{formatDayDate(day.date)}</span>
                         </p>
                       </div>
                       {dayTotalLabels[day.id] ? (
-                        <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-900">
+                        <span className="shrink-0 text-sm font-semibold tabular-nums text-ink-900">
                           {dayTotalLabels[day.id]}
                         </span>
                       ) : null}
@@ -221,16 +222,16 @@ export function TripBoardSkeleton({
                 >
                   <header className="flex items-center gap-2 px-2 pb-3">
                     <div className="min-w-0 flex-1">
-                      <h2 className="truncate text-sm font-semibold text-slate-900">
+                      <h2 className="truncate text-sm font-semibold text-ink-900">
                         Day {activeDay.dayNumber}
                       </h2>
-                      <p className="flex items-center gap-1 text-xs text-slate-400">
+                      <p className="flex items-center gap-1 text-xs text-ink-400">
                         <CalendarDays aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                         <span className="truncate">{formatDayDate(activeDay.date)}</span>
                       </p>
                     </div>
                     {dayTotalLabels[activeDay.id] ? (
-                      <span className="shrink-0 text-sm font-semibold tabular-nums text-slate-900">
+                      <span className="shrink-0 text-sm font-semibold tabular-nums text-ink-900">
                         {dayTotalLabels[activeDay.id]}
                       </span>
                     ) : null}
@@ -241,7 +242,7 @@ export function TripBoardSkeleton({
                       {activeDay.activities.length > 0 ? (
                         <div
                           aria-hidden="true"
-                          className="absolute bottom-3 left-[15px] top-[23px] w-0.5 rounded-full bg-sky-100"
+                          className="absolute bottom-3 left-[15px] top-[23px] w-0.5 rounded-full bg-jade-100"
                         />
                       ) : null}
                       <div className="relative space-y-3">
@@ -249,7 +250,7 @@ export function TripBoardSkeleton({
                           <div key={activity.id} className="relative pl-7">
                             <span
                               aria-hidden="true"
-                              className="absolute left-[11px] top-[18px] h-2.5 w-2.5 rounded-full border-2 border-sky-200 bg-white"
+                              className="absolute left-[11px] top-[18px] h-2.5 w-2.5 rounded-full border-2 border-jade-200 bg-white"
                             />
                             <ActivityCard
                               activity={activity}

@@ -23,24 +23,38 @@
   }
 
   ::selection {
-    background-color: rgb(224 242 254);
-    color: rgb(15 23 42);
+    background-color: #d8ebe4;
+    color: #1c1b16;
   }
 
   :focus-visible {
-    outline: 2px solid rgb(14 165 233 / 0.8);
+    outline: 2px solid #256a5e;
     outline-offset: 2px;
   }
 }
 
 @layer components {
+  /* The canvas is a timetable sheet rather than a stack of blurred colour
+     blobs: a warm paper base ruled every 32px, so the day columns read as
+     columns on a printed schedule. Fixed attachment keeps the ruling still
+     while the board scrolls. */
+  .timetable-canvas {
+    background-image: linear-gradient(
+      to bottom,
+      rgb(28 27 22 / 0.055) 1px,
+      transparent 1px
+    );
+    background-size: 100% 2rem;
+    background-attachment: fixed;
+  }
+
   .glass-header {
-    @apply border-b border-slate-200/80 bg-white/75 backdrop-blur-xl;
+    @apply border-b border-ink-200/80 bg-ink-50/80 backdrop-blur-xl;
   }
 
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: rgb(186 230 253) transparent;
+    scrollbar-color: #c9c2b1 transparent;
   }
 
   .scrollbar-thin::-webkit-scrollbar {
@@ -54,7 +68,7 @@
 
   .scrollbar-thin::-webkit-scrollbar-thumb {
     border-radius: 9999px;
-    background-color: rgb(186 230 253);
+    background-color: #c9c2b1;
   }
 
   .scrollbar-hidden {
@@ -67,13 +81,21 @@
     display: none;
   }
 
+  /* Keep the skip link offscreen while unfocused, but at its real target size:
+     a clipped 1x1 box is a sub-24px target, so the hidden state carries the
+     full pill styling and only the position changes on focus. */
   .skip-link {
     position: absolute;
     left: -9999px;
     top: auto;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    border-radius: 0.75rem;
+    background-color: #256a5e;
+    color: #ffffff;
+    padding: 0.75rem 1rem;
+    text-decoration: none;
   }
 
   .skip-link:focus {
@@ -81,13 +103,6 @@
     left: 1rem;
     top: 1rem;
     z-index: 100;
-    width: auto;
-    height: auto;
-    overflow: visible;
-    border-radius: 0.75rem;
-    background-color: rgb(2 132 199);
-    color: rgb(255 255 255);
-    padding: 0.75rem 1rem;
     box-shadow:
       0 10px 15px -3px rgb(0 0 0 / 0.1),
       0 4px 6px -4px rgb(0 0 0 / 0.1);

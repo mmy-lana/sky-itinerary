@@ -92,7 +92,7 @@ export function ModalFrame({ labelledBy, onClose, children, panelClassName }: Mo
     <div className="fixed inset-0 z-50 flex items-end justify-center lg:items-center">
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
+        className="absolute inset-0 bg-ink-900/40 backdrop-blur-sm"
         onClick={onClose}
       />
       <div
