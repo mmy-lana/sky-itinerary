@@ -5,6 +5,8 @@ activities, reorder them by drag or keyboard, see per-day and per-currency
 totals, and share the whole plan as a link or QR code — no account, no backend,
 no server round trip.
 
+**Live demo:** [sky-itinerary.vercel.app](https://sky-itinerary.vercel.app)
+
 The itinerary that ships with the app is a **fictional sample**: the venues,
 the carrier, the flight numbers and every price are invented. Only the
 geography is real. The header says so on screen, and the Settings pane repeats
